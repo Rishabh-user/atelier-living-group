@@ -11,6 +11,8 @@ export const inquiries = sqliteTable("inquiries", {
   name: text("name").notNull(),
   email: text("email"),
   phone: text("phone"),
+  /** US ZIP code (12345 or 12345-6789). */
+  zip: text("zip"),
   projectType: text("project_type"),
   message: text("message"),
   /** ISO-8601 UTC timestamp. */

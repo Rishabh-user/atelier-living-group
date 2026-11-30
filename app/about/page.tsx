@@ -3,8 +3,8 @@ import type { Metadata } from "next";
 
 import ConsultationBand from "@/components/ConsultationBand";
 import JsonLd from "@/components/JsonLd";
-import PageBanner from "@/components/PageBanner";
 import TeamSection from "@/components/TeamSection";
+import { teamPhoto } from "@/content/team";
 import Reveal from "@/components/Reveal";
 import { Button } from "@/components/ui/button";
 import { journey, phone, phoneHref } from "@/content/site";
@@ -28,27 +28,40 @@ export default function AboutPage() {
     <>
       <JsonLd data={[ld, { "@context": "https://schema.org", "@type": "AboutPage", "@id": abs("/about"), url: abs("/about"), about: { "@id": abs("/#business") } }]} />
 
-      <PageBanner
-        crumb="About"
-        title="The Atlanta team behind the Poggenpohl experience."
-        intro="Atelier Living Group brings German kitchen architecture to Atlanta and Georgia through personalised design, service and expertise, from the first conversation to the final installation."
-        tag="Spaces That Inspire"
-        shots={[
-          { src: "/products/alvolo/alvolo-11.jpg", alt: "Poggenpohl ALVOLO island with handle-lit fronts" },
-          { src: "/products/modo/modo-07.jpg", alt: "Poggenpohl +MODO island in front of a green onyx wall" },
-          { src: "/products/segmento/segmento-07.jpg", alt: "Poggenpohl +SEGMENTO island in pale stone" },
-        ]}
-        actions={
-          <>
+      <header className="about-hero">
+        <div className="about-hero-text">
+          <nav className="crumbs" aria-label="Breadcrumb">
+            <Link href="/">Home</Link>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">About</span>
+          </nav>
+          <h1>The Atlanta team behind the Poggenpohl experience.</h1>
+          <p>
+            Atelier Living Group brings German kitchen architecture to Atlanta and Georgia
+            through personalised design, service and expertise, from the first conversation
+            to the final installation.
+          </p>
+          <div className="about-hero-actions">
             <Button asChild variant="default" size="wide">
               <Link href="/contact#enquiry" scroll={false}>Let’s Talk</Link>
             </Button>
             <Button asChild variant="outline" size="wide">
               <a href={phoneHref}>Call {phone}</a>
             </Button>
-          </>
-        }
-      />
+          </div>
+        </div>
+        <figure className="about-hero-photo">
+          <Image
+            src={`/team/${teamPhoto.file}`}
+            alt={teamPhoto.alt}
+            width={teamPhoto.width}
+            height={teamPhoto.height}
+            sizes="(max-width: 900px) 100vw, 56vw"
+            priority
+          />
+          <figcaption>The Atelier Living Group team at the Terminus 100 showroom, Buckhead.</figcaption>
+        </figure>
+      </header>
 
       <section className="section-pad">
         <div className="shell about-story">

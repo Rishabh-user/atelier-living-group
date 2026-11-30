@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Check, Loader2, Mail, User } from "lucide-react";
+import { ArrowRight, Check, Loader2, Mail, MapPin, Phone as PhoneIcon, User } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 import Link from "next/link";
@@ -27,6 +27,7 @@ type FieldName =
   | "name"
   | "email"
   | "phone"
+  | "zip"
   | "projectType"
   | "message";
 
@@ -36,6 +37,7 @@ type FieldDef = {
   type: "text" | "email" | "tel" | "select" | "textarea";
   placeholder?: string;
   autoComplete?: string;
+  inputMode?: "numeric" | "tel" | "email" | "text";
   required?: boolean;
   options?: string[];
   /** Span both columns in the two-up consultation layout. */
@@ -81,6 +83,25 @@ const FORM: {
         autoComplete: "email",
         required: true,
         icon: Mail,
+      },
+      {
+        name: "phone",
+        label: "Phone",
+        type: "tel",
+        placeholder: "(404) 555-0100",
+        autoComplete: "tel",
+        required: true,
+        icon: PhoneIcon,
+      },
+      {
+        name: "zip",
+        label: "ZIP code",
+        type: "text",
+        placeholder: "30305",
+        autoComplete: "postal-code",
+        inputMode: "numeric",
+        required: true,
+        icon: MapPin,
       },
       {
         name: "projectType",
@@ -139,6 +160,7 @@ export default function InquiryForm({
       name: read("name"),
       email: read("email"),
       phone: read("phone"),
+      zip: read("zip"),
       projectType: read("projectType"),
       message: read("message"),
       company: read("company"),
@@ -307,6 +329,7 @@ export default function InquiryForm({
                     type={field.type}
                     placeholder={field.placeholder}
                     autoComplete={field.autoComplete}
+                    inputMode={field.inputMode}
                     required={field.required}
                     disabled={busy}
                     aria-invalid={error ? true : undefined}

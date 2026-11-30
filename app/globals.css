@@ -7272,3 +7272,127 @@ main:has(.invite-section:last-child) + .footer-v2 > .shell {
   padding-inline: var(--gutter);
 }
 
+
+/* ---- About: team photo first, compact team cards ---- */
+.about-hero {
+  align-items: center;
+  display: grid;
+  gap: clamp(28px, 4vw, 64px);
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  padding: calc(var(--nav-h, 100px) + clamp(24px, 3vw, 48px)) var(--edge) clamp(40px, 5vw, 80px);
+}
+.about-hero h1 { font-size: clamp(34px, 4.2vw, 62px); line-height: 1.08; margin: 18px 0 22px; }
+.about-hero-text > p { color: #4a453d; font-size: clamp(16px, 1.25vw, 18px); line-height: 1.75; margin: 0 0 28px; max-width: 46ch; }
+.about-hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.about-hero-photo { margin: 0; }
+.about-hero-photo img { width: 100%; height: auto; display: block; background: #eee9df; }
+.about-hero-photo figcaption { margin-top: 10px; font-size: 12px; letter-spacing: .1em; color: #6f6a60; }
+@media (max-width: 900px) {
+  .about-hero { grid-template-columns: minmax(0, 1fr); }
+  .about-hero-photo { order: -1; }
+}
+
+/* Steps: smaller landscape images */
+.about-steps-list img { aspect-ratio: 3 / 2; }
+
+/* Team: two cards per row, small photo with the text beside it */
+.team-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(32px, 4vw, 56px) clamp(28px, 4vw, 64px); }
+.team-card {
+  max-width: none;
+  display: grid;
+  grid-template-columns: clamp(130px, 14vw, 190px) minmax(0, 1fr);
+  grid-template-areas: "photo head" "photo bio";
+  grid-template-rows: auto 1fr;
+  column-gap: clamp(18px, 2vw, 28px);
+  align-items: start;
+}
+.team-photo, .team-photo:not(.team-photo-empty) { grid-area: photo; width: 100%; height: auto; aspect-ratio: auto; }
+.team-photo-empty { aspect-ratio: 2 / 3; }
+.team-head { grid-area: head; }
+.team-head h3 { margin: 0; font-size: clamp(22px, 2.2vw, 30px); }
+.team-head .team-title { margin: 6px 0 14px; }
+.team-bio-wrap { grid-area: bio; }
+.team-bio { margin: 0 0 12px; font-size: 15px; line-height: 1.7; max-width: none; }
+@media (max-width: 1000px) { .team-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 700px) {
+  .team-card { grid-template-columns: 96px minmax(0, 1fr); grid-template-areas: "photo head" "bio bio"; row-gap: 14px; align-items: center; }
+  .team-head .team-title { margin-bottom: 0; }
+  .team-photo, .team-photo:not(.team-photo-empty) { max-width: none; }
+}
+
+
+
+.team-card { row-gap: 0; }
+.team-head .team-title { margin: 6px 0 12px; }
+@media (max-width: 700px) { .team-card { row-gap: 14px; } }
+.about-story h2 { font-size: clamp(28px, 3vw, 42px); line-height: 1.15; margin: 14px 0 0; }
+
+
+/* ---- Team: one profile per row, identical photo frames ---- */
+.team-grid { grid-template-columns: minmax(0, 1fr); gap: 0; max-width: 1100px; margin-top: clamp(24px, 3vw, 40px); }
+.team-card {
+  grid-template-columns: clamp(150px, 16vw, 210px) minmax(0, 1fr);
+  column-gap: clamp(28px, 4vw, 56px);
+  padding: clamp(28px, 3.5vw, 44px) 0;
+  border-top: 1px solid #d9d4c8;
+}
+.team-card:last-child { border-bottom: 1px solid #d9d4c8; }
+/* Same 2:3 frame for everyone; the photos are already almost exactly that shape, so almost nothing is trimmed. */
+.team-photo, .team-photo:not(.team-photo-empty) { aspect-ratio: 2 / 3; height: 100%; object-fit: cover; object-position: 50% 20%; }
+.team-photo-empty { aspect-ratio: 2 / 3; }
+.team-head h3 { font-size: clamp(26px, 2.6vw, 34px); }
+.team-bio { max-width: 78ch; font-size: 16px; line-height: 1.75; }
+@media (max-width: 700px) {
+  .team-card { grid-template-columns: 92px minmax(0, 1fr); padding: 28px 0; }
+  .team-photo, .team-photo:not(.team-photo-empty) { height: auto; }
+}
+
+
+/* Photos keep one fixed size instead of stretching to the height of the bio beside them. */
+.team-photo, .team-photo:not(.team-photo-empty) { height: auto; align-self: start; }
+
+
+
+/* ---- Team (final): photo | name and title | bio, across the full width ---- */
+.team-grid { max-width: none; }
+.team-card {
+  grid-template-columns: clamp(170px, 16vw, 230px) minmax(200px, 0.8fr) minmax(0, 2fr);
+  grid-template-areas: "photo head bio";
+  grid-template-rows: auto;
+  column-gap: clamp(28px, 4vw, 72px);
+  align-items: start;
+}
+.team-head { padding-top: 4px; }
+.team-head h3 { font-size: clamp(26px, 2.4vw, 34px); line-height: 1.15; }
+.team-bio-wrap { padding-top: 6px; }
+.team-bio { max-width: 72ch; }
+@media (max-width: 1000px) {
+  .team-card {
+    grid-template-columns: clamp(130px, 18vw, 190px) minmax(0, 1fr);
+    grid-template-areas: "photo head" "photo bio";
+    grid-template-rows: auto 1fr;
+    column-gap: clamp(20px, 3vw, 32px);
+  }
+  .team-bio-wrap { padding-top: 0; }
+}
+@media (max-width: 700px) {
+  .team-card { grid-template-columns: 92px minmax(0, 1fr); grid-template-areas: "photo head" "bio bio"; grid-template-rows: auto; row-gap: 14px; align-items: center; }
+}
+
+
+/* About steps: on tablets the photo sits beside its text instead of filling the whole width. */
+@media (max-width: 860px) and (min-width: 561px) {
+  .about-steps-list { gap: 28px; }
+  .about-steps-list > li {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: 28px;
+    align-items: center;
+  }
+  .about-steps-list .about-step-media { grid-row: 1 / span 4; margin: 0; }
+  .about-steps-list img { aspect-ratio: 3 / 2; }
+}
+@media (max-width: 560px) {
+  .about-steps-list img { aspect-ratio: 16 / 10; }
+}
+

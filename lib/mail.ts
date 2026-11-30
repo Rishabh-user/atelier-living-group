@@ -34,6 +34,7 @@ export type Enquiry = {
   name: string;
   email: string;
   phone: string;
+  zip: string;
   projectType: string;
   message: string;
 };
@@ -171,6 +172,7 @@ function teamMessage(enquiry: Enquiry, from: string) {
     `Name:          ${enquiry.name}`,
     `Email:         ${enquiry.email || "-"}`,
     `Phone:         ${enquiry.phone || "-"}`,
+    `ZIP code:      ${enquiry.zip || "-"}`,
     `Interested in: ${enquiry.projectType || "-"}`,
     "",
     "Message:",
@@ -195,6 +197,7 @@ function teamMessage(enquiry: Enquiry, from: string) {
         ? link(`tel:${enquiry.phone.replace(/[^\d+]/g, "")}`, enquiry.phone)
         : `<span style="color:${MUTED}">Not provided</span>`,
     ),
+    detailRow("ZIP code", escapeHtml(enquiry.zip || "Not provided")),
     detailRow("Interested in", escapeHtml(enquiry.projectType || "Not specified")),
     detailRow("Form", escapeHtml(form)),
   ].join("");
@@ -249,6 +252,15 @@ function autoReply(enquiry: Enquiry, from: string) {
     "",
     `Thank you for contacting ${SITE_NAME}. We have received your request${topic ? ` about ${topic.toLowerCase()}` : ""} and a member of our team will reply within one business day.`,
     "",
+    "YOUR REQUEST",
+    `Name:          ${enquiry.name}`,
+    `Email:         ${enquiry.email}`,
+    `Phone:         ${enquiry.phone || "-"}`,
+    `ZIP code:      ${enquiry.zip || "-"}`,
+    `Interested in: ${enquiry.projectType || "-"}`,
+    "Message:",
+    enquiry.message || "(no message)",
+    "",
     "WHAT HAPPENS NEXT",
     "1. We review your request and prepare for the conversation.",
     "2. We contact you to talk through your space, timeline and ideas.",
@@ -277,9 +289,17 @@ function autoReply(enquiry: Enquiry, from: string) {
     .join("");
 
   const summary = [
-    topic ? detailRow("Interested in", escapeHtml(topic)) : "",
-    enquiry.phone ? detailRow("Phone", escapeHtml(enquiry.phone)) : "",
+    detailRow("Name", escapeHtml(enquiry.name)),
     detailRow("Email", escapeHtml(enquiry.email)),
+    enquiry.phone ? detailRow("Phone", escapeHtml(enquiry.phone)) : "",
+    enquiry.zip ? detailRow("ZIP code", escapeHtml(enquiry.zip)) : "",
+    topic ? detailRow("Interested in", escapeHtml(topic)) : "",
+    enquiry.message
+      ? detailRow(
+          "Message",
+          `<span style="white-space:pre-wrap">${escapeHtml(enquiry.message)}</span>`,
+        )
+      : "",
   ].join("");
 
   const body = `

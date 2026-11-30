@@ -16,6 +16,7 @@ const MAX = {
   name: 120,
   email: 200,
   phone: 40,
+  zip: 10,
   projectType: 120,
   message: 4000,
 } as const;
@@ -25,13 +26,14 @@ type Payload = {
   name?: unknown;
   email?: unknown;
   phone?: unknown;
+  zip?: unknown;
   projectType?: unknown;
   message?: unknown;
   /** Bot trap: real users never fill this. */
   company?: unknown;
 };
 
-type Errors = Partial<Record<"name" | "email" | "phone" | "form", string>>;
+type Errors = Partial<Record<"name" | "email" | "phone" | "zip" | "form", string>>;
 
 function str(value: unknown, limit: number): string {
   return typeof value === "string" ? value.trim().slice(0, limit) : "";
@@ -44,6 +46,11 @@ function looksLikeEmail(value: string): boolean {
 
 function hasEnoughDigits(value: string): boolean {
   return (value.match(/\d/g) ?? []).length >= 7;
+}
+
+/** US ZIP code: 12345 or 12345-6789. */
+function looksLikeZip(value: string): boolean {
+  return /^\d{5}(-\d{4})?$/.test(value);
 }
 
 function json(body: unknown, status: number): Response {
@@ -69,11 +76,17 @@ async function ensureTable(db: ReturnType<typeof getDb>): Promise<void> {
       name text NOT NULL,
       email text,
       phone text,
+      zip text,
       project_type text,
       message text,
       created_at text NOT NULL
     )
   `);
+  // Tables created before the ZIP code existed get the column added.
+  const cols = await db.all(sql`PRAGMA table_info(inquiries)`);
+  if (!cols.some((c) => (c as { name?: string }).name === "zip")) {
+    await db.run(sql`ALTER TABLE inquiries ADD COLUMN zip text`);
+  }
 }
 
 const fallbackMessage = `We could not send that request right now. Please call ${phone} and we will take the details directly.`;
@@ -94,7 +107,8 @@ export async function POST(request: Request): Promise<Response> {
   const source = str(payload.source, 40);
   const name = str(payload.name, MAX.name);
   const email = str(payload.email, MAX.email);
-  const phone = str(payload.phone, MAX.phone);
+  const phoneNumber = str(payload.phone, MAX.phone);
+  const zip = str(payload.zip, MAX.zip);
   const projectType = str(payload.projectType, MAX.projectType);
   const message = str(payload.message, MAX.message);
 
@@ -106,15 +120,21 @@ export async function POST(request: Request): Promise<Response> {
   if (name.length < 2) {
     errors.name = "Please enter your name.";
   }
-  if (email !== "" && !looksLikeEmail(email)) {
+  // The email address is where the confirmation is sent, so it is required.
+  if (email === "") {
+    errors.email = "Please enter your email address.";
+  } else if (!looksLikeEmail(email)) {
     errors.email = "Please check this email address.";
   }
-  if (phone !== "" && !hasEnoughDigits(phone)) {
+  if (phoneNumber === "") {
+    errors.phone = "Please enter your phone number.";
+  } else if (!hasEnoughDigits(phoneNumber)) {
     errors.phone = "Please enter a full phone number.";
   }
-  // Every form collects at least one way to reply.
-  if (email === "" && phone === "") {
-    errors.email = "Add an email address or a phone number.";
+  if (zip === "") {
+    errors.zip = "Please enter your ZIP code.";
+  } else if (!looksLikeZip(zip)) {
+    errors.zip = "Please enter a 5-digit ZIP code.";
   }
 
   if (Object.keys(errors).length > 0) {
@@ -124,7 +144,7 @@ export async function POST(request: Request): Promise<Response> {
     );
   }
 
-  const enquiry = { source, name, email, phone, projectType, message };
+  const enquiry = { source, name, email, phone: phoneNumber, zip, projectType, message };
 
   // Email is the primary channel; the database is a record kept alongside it.
   // The enquiry counts as received if either one succeeds, and is only refused
@@ -135,7 +155,7 @@ export async function POST(request: Request): Promise<Response> {
   if (!mailConfigured && !dbConfigured) {
     console.error(
       "inquiry received but neither Gmail nor a database is configured",
-      { source, name, email, phone, projectType },
+      { source, name, email, phone: phoneNumber, zip, projectType },
     );
     return json({ ok: false, message: fallbackMessage }, 503);
   }
@@ -158,7 +178,8 @@ export async function POST(request: Request): Promise<Response> {
         source,
         name,
         email: email || null,
-        phone: phone || null,
+        phone: phoneNumber || null,
+        zip: zip || null,
         projectType: projectType || null,
         message: message || null,
         createdAt: new Date().toISOString(),

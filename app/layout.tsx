@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
 
 import SiteChrome from "@/components/SiteChrome";
 import SiteFooter from "@/components/SiteFooter";
@@ -21,13 +22,17 @@ const geistMono = Geist_Mono({
 /**
  * Display serif. Replaces "Times New Roman", which is a system default and
  * read as an unstyled document rather than a considered brand face.
- * 600 is carried so smaller headings do not go thin.
+ *
+ * Cormorant Garamond is bundled in app/fonts (latin subset, variable weight
+ * 400 to 600) instead of fetched from Google at build time: the Google Fonts
+ * response format changed and broke Turbopack's loader in development.
  */
-const displaySerif = Cormorant_Garamond({
+const displaySerif = localFont({
   variable: "--font-display-serif",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  style: ["normal", "italic"],
+  src: [
+    { path: "./fonts/CormorantGaramond-normal.woff2", weight: "400 600", style: "normal" },
+    { path: "./fonts/CormorantGaramond-italic.woff2", weight: "400 600", style: "italic" },
+  ],
   display: "swap",
 });
 
