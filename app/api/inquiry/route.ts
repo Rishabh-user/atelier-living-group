@@ -1,3 +1,4 @@
+import { INVESTMENT_OPTIONS, TIMELINE_OPTIONS } from "@/content/form-options";
 import { phone } from "@/content/site";
 import { getDb, isDatabaseConfigured } from "@/db";
 import { inquiries } from "@/db/schema";
@@ -18,6 +19,9 @@ const MAX = {
   phone: 40,
   zip: 10,
   projectType: 120,
+  choice: 80,
+  tag: 200,
+  page: 500,
   message: 4000,
 } as const;
 
@@ -27,13 +31,23 @@ type Payload = {
   email?: unknown;
   phone?: unknown;
   zip?: unknown;
+  investment?: unknown;
+  timeline?: unknown;
+  gclid?: unknown;
+  utm_source?: unknown;
+  utm_medium?: unknown;
+  utm_campaign?: unknown;
+  utm_term?: unknown;
+  utm_content?: unknown;
+  landing_page?: unknown;
+  referrer?: unknown;
   projectType?: unknown;
   message?: unknown;
   /** Bot trap: real users never fill this. */
   company?: unknown;
 };
 
-type Errors = Partial<Record<"name" | "email" | "phone" | "zip" | "form", string>>;
+type Errors = Partial<Record<"name" | "email" | "phone" | "zip" | "investment" | "timeline" | "form", string>>;
 
 function str(value: unknown, limit: number): string {
   return typeof value === "string" ? value.trim().slice(0, limit) : "";
@@ -68,6 +82,21 @@ function json(body: unknown, status: number): Response {
  * separate migration step. Production schema still comes from
  * `drizzle/0000_*.sql`; this matches it exactly and is a no-op once applied.
  */
+/** Columns added after the first version of the table. Names are fixed constants, never user input. */
+const EXTRA_COLUMNS = [
+  "zip",
+  "investment",
+  "timeline",
+  "gclid",
+  "utm_source",
+  "utm_medium",
+  "utm_campaign",
+  "utm_term",
+  "utm_content",
+  "landing_page",
+  "referrer",
+] as const;
+
 async function ensureTable(db: ReturnType<typeof getDb>): Promise<void> {
   await db.run(sql`
     CREATE TABLE IF NOT EXISTS inquiries (
@@ -76,16 +105,16 @@ async function ensureTable(db: ReturnType<typeof getDb>): Promise<void> {
       name text NOT NULL,
       email text,
       phone text,
-      zip text,
       project_type text,
       message text,
       created_at text NOT NULL
     )
   `);
-  // Tables created before the ZIP code existed get the column added.
-  const cols = await db.all(sql`PRAGMA table_info(inquiries)`);
-  if (!cols.some((c) => (c as { name?: string }).name === "zip")) {
-    await db.run(sql`ALTER TABLE inquiries ADD COLUMN zip text`);
+  // Tables created before a column existed get it added.
+  const cols = (await db.all(sql`PRAGMA table_info(inquiries)`)) as { name?: string }[];
+  const have = new Set(cols.map((c) => c.name));
+  for (const column of EXTRA_COLUMNS) {
+    if (!have.has(column)) await db.run(sql.raw(`ALTER TABLE inquiries ADD COLUMN ${column} text`));
   }
 }
 
@@ -109,6 +138,18 @@ export async function POST(request: Request): Promise<Response> {
   const email = str(payload.email, MAX.email);
   const phoneNumber = str(payload.phone, MAX.phone);
   const zip = str(payload.zip, MAX.zip);
+  const investment = str(payload.investment, MAX.choice);
+  const timeline = str(payload.timeline, MAX.choice);
+  const attribution = {
+    gclid: str(payload.gclid, MAX.tag),
+    utmSource: str(payload.utm_source, MAX.tag),
+    utmMedium: str(payload.utm_medium, MAX.tag),
+    utmCampaign: str(payload.utm_campaign, MAX.tag),
+    utmTerm: str(payload.utm_term, MAX.tag),
+    utmContent: str(payload.utm_content, MAX.tag),
+    landingPage: str(payload.landing_page, MAX.page),
+    referrer: str(payload.referrer, MAX.page),
+  };
   const projectType = str(payload.projectType, MAX.projectType);
   const message = str(payload.message, MAX.message);
 
@@ -136,6 +177,12 @@ export async function POST(request: Request): Promise<Response> {
   } else if (!looksLikeZip(zip)) {
     errors.zip = "Please enter a 5-digit ZIP code.";
   }
+  if (!(INVESTMENT_OPTIONS as readonly string[]).includes(investment)) {
+    errors.investment = "Please choose an estimated investment range.";
+  }
+  if (!(TIMELINE_OPTIONS as readonly string[]).includes(timeline)) {
+    errors.timeline = "Please choose your ideal timeline.";
+  }
 
   if (Object.keys(errors).length > 0) {
     return json(
@@ -144,7 +191,7 @@ export async function POST(request: Request): Promise<Response> {
     );
   }
 
-  const enquiry = { source, name, email, phone: phoneNumber, zip, projectType, message };
+  const enquiry = { source, name, email, phone: phoneNumber, zip, investment, timeline, projectType, message, attribution };
 
   // Email is the primary channel; the database is a record kept alongside it.
   // The enquiry counts as received if either one succeeds, and is only refused
@@ -180,6 +227,16 @@ export async function POST(request: Request): Promise<Response> {
         email: email || null,
         phone: phoneNumber || null,
         zip: zip || null,
+        investment: investment || null,
+        timeline: timeline || null,
+        gclid: attribution.gclid || null,
+        utmSource: attribution.utmSource || null,
+        utmMedium: attribution.utmMedium || null,
+        utmCampaign: attribution.utmCampaign || null,
+        utmTerm: attribution.utmTerm || null,
+        utmContent: attribution.utmContent || null,
+        landingPage: attribution.landingPage || null,
+        referrer: attribution.referrer || null,
         projectType: projectType || null,
         message: message || null,
         createdAt: new Date().toISOString(),

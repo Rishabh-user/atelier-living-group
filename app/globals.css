@@ -7396,3 +7396,23 @@ main:has(.invite-section:last-child) + .footer-v2 > .shell {
   .about-steps-list img { aspect-ratio: 16 / 10; }
 }
 
+
+/* Consultation form: two steps */
+.form-steps { margin: 0 0 22px; }
+.form-steps p { margin: 0 0 10px; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; }
+.form-steps p strong { font-weight: 600; }
+.form-steps-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.form-steps-bar span { height: 3px; background: rgba(0,0,0,.14); transition: background .3s; }
+.form-steps-bar span[data-on="true"] { background: #b8860b; }
+.form-actions { display: flex; gap: 12px; margin-top: 32px; }
+.form-actions > button:first-child:not(:last-child) { flex: 0 0 auto; width: auto; padding-inline: 22px; }
+.form-actions > button:last-child { flex: 1 1 auto; }
+
+.form-actions > button:first-child:not(:last-child) { flex: 0 0 auto !important; width: auto !important; min-width: 0 !important; padding-inline: 22px !important; }
+
+
+/* Some panels cap paragraph width (e.g. the homepage invite at 38ch); the form's own lines must span the form. */
+.form-privacy, .form-steps p { max-width: none !important; opacity: 1; }
+.form-privacy { opacity: .8; }
+.form-privacy[hidden], .form-steps[hidden] { display: none; }
+

@@ -35,6 +35,19 @@ export type Enquiry = {
   email: string;
   phone: string;
   zip: string;
+  investment: string;
+  timeline: string;
+  /** Ad click id, UTM tags, landing page and referrer from the visit. */
+  attribution: {
+    gclid: string;
+    utmSource: string;
+    utmMedium: string;
+    utmCampaign: string;
+    utmTerm: string;
+    utmContent: string;
+    landingPage: string;
+    referrer: string;
+  };
   projectType: string;
   message: string;
 };
@@ -159,6 +172,21 @@ function receivedAt(): string {
   }).format(new Date());
 }
 
+/** Where the visit came from: only the pieces that exist, for the team's eyes. */
+function attributionRows(enquiry: Enquiry): string[] {
+  const a = enquiry.attribution;
+  const campaign = [a.utmSource, a.utmMedium, a.utmCampaign].filter(Boolean).join(" / ");
+  const rows: [string, string][] = [
+    ["Campaign", campaign],
+    ["Keyword", a.utmTerm],
+    ["Ad content", a.utmContent],
+    ["Google click ID", a.gclid],
+    ["Landing page", a.landingPage],
+    ["Referrer", a.referrer],
+  ];
+  return rows.filter(([, value]) => value).map(([label, value]) => detailRow(label, escapeHtml(value)));
+}
+
 function teamMessage(enquiry: Enquiry, from: string) {
   const form = sourceLabels[enquiry.source] ?? enquiry.source;
   const message = enquiry.message || "";
@@ -174,6 +202,16 @@ function teamMessage(enquiry: Enquiry, from: string) {
     `Phone:         ${enquiry.phone || "-"}`,
     `ZIP code:      ${enquiry.zip || "-"}`,
     `Interested in: ${enquiry.projectType || "-"}`,
+    `Investment:    ${enquiry.investment || "-"}`,
+    `Timeline:      ${enquiry.timeline || "-"}`,
+    ...(enquiry.attribution.utmSource || enquiry.attribution.gclid || enquiry.attribution.landingPage
+      ? [
+          "",
+          `Campaign:      ${[enquiry.attribution.utmSource, enquiry.attribution.utmMedium, enquiry.attribution.utmCampaign].filter(Boolean).join(" / ") || "-"}`,
+          `Google click:  ${enquiry.attribution.gclid || "-"}`,
+          `Landing page:  ${enquiry.attribution.landingPage || "-"}`,
+        ]
+      : []),
     "",
     "Message:",
     message || "(no message)",
@@ -199,7 +237,10 @@ function teamMessage(enquiry: Enquiry, from: string) {
     ),
     detailRow("ZIP code", escapeHtml(enquiry.zip || "Not provided")),
     detailRow("Interested in", escapeHtml(enquiry.projectType || "Not specified")),
+    detailRow("Investment", escapeHtml(enquiry.investment || "Not specified")),
+    detailRow("Timeline", escapeHtml(enquiry.timeline || "Not specified")),
     detailRow("Form", escapeHtml(form)),
+    ...attributionRows(enquiry),
   ].join("");
 
   const actions = [
@@ -258,6 +299,8 @@ function autoReply(enquiry: Enquiry, from: string) {
     `Phone:         ${enquiry.phone || "-"}`,
     `ZIP code:      ${enquiry.zip || "-"}`,
     `Interested in: ${enquiry.projectType || "-"}`,
+    `Investment:    ${enquiry.investment || "-"}`,
+    `Timeline:      ${enquiry.timeline || "-"}`,
     "Message:",
     enquiry.message || "(no message)",
     "",
@@ -294,6 +337,8 @@ function autoReply(enquiry: Enquiry, from: string) {
     enquiry.phone ? detailRow("Phone", escapeHtml(enquiry.phone)) : "",
     enquiry.zip ? detailRow("ZIP code", escapeHtml(enquiry.zip)) : "",
     topic ? detailRow("Interested in", escapeHtml(topic)) : "",
+    enquiry.investment ? detailRow("Investment", escapeHtml(enquiry.investment)) : "",
+    enquiry.timeline ? detailRow("Timeline", escapeHtml(enquiry.timeline)) : "",
     enquiry.message
       ? detailRow(
           "Message",

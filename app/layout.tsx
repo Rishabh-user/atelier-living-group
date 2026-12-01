@@ -2,6 +2,10 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import localFont from "next/font/local";
 
+import AttributionCapture from "@/components/AttributionCapture";
+import GoogleTagManager from "@/components/GoogleTagManager";
+import TrackingEvents from "@/components/TrackingEvents";
+import { GTM_ID } from "@/lib/analytics";
 import SiteChrome from "@/components/SiteChrome";
 import SiteFooter from "@/components/SiteFooter";
 import SiteNav from "@/components/SiteNav";
@@ -114,10 +118,25 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} ${displaySerif.variable}`}
     >
       <body className="antialiased">
+        {/* Google Tag Manager (noscript): for visitors with JavaScript off. */}
+        {process.env.NODE_ENV === "production" && GTM_ID ? (
+          <noscript>
+            <iframe
+              src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}
+              height="0"
+              width="0"
+              style={{ display: "none", visibility: "hidden" }}
+              title="Google Tag Manager"
+            />
+          </noscript>
+        ) : null}
+        <GoogleTagManager />
+        <TrackingEvents />
         <a className="skip-link" href="#main">
           Skip to content
         </a>
         <StartAtTop />
+        <AttributionCapture />
         <SiteChrome nav={<SiteNav />} footer={<SiteFooter />}>
           {children}
         </SiteChrome>

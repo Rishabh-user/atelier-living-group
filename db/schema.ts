@@ -13,6 +13,19 @@ export const inquiries = sqliteTable("inquiries", {
   phone: text("phone"),
   /** US ZIP code (12345 or 12345-6789). */
   zip: text("zip"),
+  /** Estimated investment range chosen in step 2. */
+  investment: text("investment"),
+  /** Ideal timeline chosen in step 2. */
+  timeline: text("timeline"),
+  /** Google Ads click id and UTM tags from the visit that led here. */
+  gclid: text("gclid"),
+  utmSource: text("utm_source"),
+  utmMedium: text("utm_medium"),
+  utmCampaign: text("utm_campaign"),
+  utmTerm: text("utm_term"),
+  utmContent: text("utm_content"),
+  landingPage: text("landing_page"),
+  referrer: text("referrer"),
   projectType: text("project_type"),
   message: text("message"),
   /** ISO-8601 UTC timestamp. */
