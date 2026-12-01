@@ -7445,3 +7445,7 @@ main:has(.invite-section:last-child) + .footer-v2 > .shell {
 }
 @media (prefers-reduced-motion: reduce) { .mobile-bar { transition: none; } }
 
+
+/* A project with a single extra photo: half width, not a full-width strip. */
+@media (min-width: 601px) { .project-grid[data-count="1"] { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+

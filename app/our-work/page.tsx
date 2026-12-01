@@ -44,7 +44,7 @@ export default function OurWorkPage() {
         crumb="Our Work"
         title="Portfolio"
         intro="A selection of recent Poggenpohl kitchens, each with a short note on the space and the way it was planned."
-        tag="Atlanta + Tennessee"
+        tag="Atlanta + the Southeast"
         shots={[
           { src: "/showroom/projects/rilman/2.jpg", alt: "A contemporary courtyard house with a pool and a walnut-toned Poggenpohl kitchen" },
           { src: "/showroom/projects/w-conway/1.jpg", alt: "A dark textured Poggenpohl kitchen with a bright white island" },

@@ -109,4 +109,52 @@ export const showroomProjects: ShowroomProject[] = [
       "Dark, textured fronts balanced by a bright white island, with a bank of ovens and open shelving built into the wall.",
     images: [img("1.jpg", 1800, 1200), img("2.jpg", 1800, 1200), img("5.jpg", 1800, 1200), img("3.jpg", 1200, 1800), img("4.jpg", 1200, 1800)],
   },
+  {
+    slug: "chattanooga",
+    title: "Chattanooga",
+    place: "Tennessee",
+    description:
+      "Glossy white fronts and a warm striped-timber island, with a window that frames the mountains beyond.",
+    images: [img("1.jpg", 1800, 1200), img("3.jpg", 1800, 1200), img("4.jpg", 1800, 1200), img("2.jpg", 1200, 1800)],
+  },
+  {
+    slug: "e-parkwood",
+    title: "E Parkwood",
+    place: "Atlanta",
+    description:
+      "A bright, open kitchen with a dark-topped breakfast bar, pale cabinetry and tall windows to the garden.",
+    images: [img("1.jpg", 1800, 1200), img("2.jpg", 1800, 1200), img("3.jpg", 1800, 1200), img("4.jpg", 1200, 1800)],
+  },
+  {
+    slug: "lake-keowee",
+    title: "Lake Keowee",
+    place: "South Carolina",
+    description:
+      "A lakeside house of glass and timber, with a long white island and a dining room that looks out to the water.",
+    images: [img("1.jpg", 1800, 1200), img("2.jpg", 1800, 1200), img("3.jpg", 1800, 1200)],
+  },
+  {
+    slug: "north-buckhead",
+    title: "North Buckhead",
+    place: "Atlanta",
+    description:
+      "Textured light-oak fronts, a generous island and warm pendant lighting in a kitchen made for entertaining.",
+    images: [img("2.jpg", 1800, 1200), img("1.jpg", 1800, 1200), img("4.jpg", 1800, 1200), img("3.jpg", 1200, 1800)],
+  },
+  {
+    slug: "park-ave",
+    title: "Park Avenue",
+    place: "Atlanta",
+    description:
+      "Deep grey lacquer cabinetry and a long island with soft blue under-lighting, open to the dining area.",
+    images: [img("1.jpg", 1800, 1200), img("2.jpg", 1800, 1200)],
+  },
+  {
+    slug: "seagrove-beach",
+    title: "Seagrove Beach",
+    place: "Florida",
+    description:
+      "Grey cabinetry against a stone-clad wall, with a softly lit island and warm timber floors.",
+    images: [img("1.jpg", 1800, 1200), img("2.jpg", 1800, 1200), img("3.jpg", 1800, 1200), img("4.jpg", 1800, 1200)],
+  },
 ];
