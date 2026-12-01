@@ -32,3 +32,28 @@ export const TIMELINE_OPTIONS = [
   "More than 12 months",
   "Just exploring",
 ] as const;
+
+/** Project types that come from the trade: architects, designers, builders, developers. */
+export const TRADE_PROJECT_TYPES: readonly string[] = [
+  "Architect / designer collaboration",
+  "Developer or custom builder inquiry",
+];
+
+/** Investment ranges that count as a qualified homeowner lead ($100k and up). */
+export const QUALIFIED_INVESTMENTS: readonly string[] = [
+  "$100,000 \u2013 $200,000",
+  "$200,000 \u2013 $350,000",
+  "$350,000 or more",
+];
+
+export type LeadType = "trade" | "homeowner";
+
+/** "trade" for architect / designer / builder enquiries, otherwise "homeowner". */
+export function leadTypeFor(projectType: string): LeadType {
+  return TRADE_PROJECT_TYPES.includes(projectType) ? "trade" : "homeowner";
+}
+
+/** A qualified lead is a homeowner enquiry with an investment of $100k or more. */
+export function isQualifiedLead(projectType: string, investment: string): boolean {
+  return leadTypeFor(projectType) === "homeowner" && QUALIFIED_INVESTMENTS.includes(investment);
+}

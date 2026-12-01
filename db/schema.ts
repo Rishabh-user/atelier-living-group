@@ -17,6 +17,8 @@ export const inquiries = sqliteTable("inquiries", {
   investment: text("investment"),
   /** Ideal timeline chosen in step 2. */
   timeline: text("timeline"),
+  /** "trade" (architect / designer / builder) or "homeowner". */
+  leadType: text("lead_type"),
   /** Google Ads click id and UTM tags from the visit that led here. */
   gclid: text("gclid"),
   utmSource: text("utm_source"),

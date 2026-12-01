@@ -1,4 +1,4 @@
-import { INVESTMENT_OPTIONS, TIMELINE_OPTIONS } from "@/content/form-options";
+import { INVESTMENT_OPTIONS, TIMELINE_OPTIONS, leadTypeFor } from "@/content/form-options";
 import { phone } from "@/content/site";
 import { getDb, isDatabaseConfigured } from "@/db";
 import { inquiries } from "@/db/schema";
@@ -87,6 +87,7 @@ const EXTRA_COLUMNS = [
   "zip",
   "investment",
   "timeline",
+  "lead_type",
   "gclid",
   "utm_source",
   "utm_medium",
@@ -191,7 +192,8 @@ export async function POST(request: Request): Promise<Response> {
     );
   }
 
-  const enquiry = { source, name, email, phone: phoneNumber, zip, investment, timeline, projectType, message, attribution };
+  const leadType = leadTypeFor(projectType);
+  const enquiry = { source, name, email, phone: phoneNumber, zip, investment, timeline, leadType, projectType, message, attribution };
 
   // Email is the primary channel; the database is a record kept alongside it.
   // The enquiry counts as received if either one succeeds, and is only refused
@@ -228,6 +230,7 @@ export async function POST(request: Request): Promise<Response> {
         phone: phoneNumber || null,
         zip: zip || null,
         investment: investment || null,
+        leadType,
         timeline: timeline || null,
         gclid: attribution.gclid || null,
         utmSource: attribution.utmSource || null,

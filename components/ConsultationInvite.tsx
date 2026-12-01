@@ -78,7 +78,7 @@ export default function ConsultationInvite() {
               source="home"
               ariaLabel="Homepage consultation request"
               lockedProjectType={selected.projectType}
-              hideProgress
+              singleStep
             />
           </div>
         )}

@@ -10,6 +10,10 @@ import { siteUrl } from "@/content/site";
  * shared on social read as the homepage. This keeps the canonical, the OG URL
  * and the Twitter card in step from one call.
  */
+/** Must match the `template` in app/layout.tsx. */
+const TITLE_SUFFIX = " | Atelier Living Group";
+const MAX_TITLE = 60;
+
 export function pageMetadata({
   title,
   description,
@@ -36,8 +40,12 @@ export function pageMetadata({
     { url: image, width: imageWidth, height: imageHeight, alt: imageAlt },
   ];
 
+  // Search results show about 60 characters. The layout adds " | Atelier Living Group"
+  // only when the whole title still fits; otherwise the page title stands alone.
+  const fits = `${title}${TITLE_SUFFIX}`.length <= MAX_TITLE;
+
   return {
-    title,
+    title: fits ? title : { absolute: title },
     description,
     alternates: { canonical: path },
     openGraph: {

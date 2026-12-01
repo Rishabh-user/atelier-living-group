@@ -7,7 +7,7 @@ import { breadcrumbLd, pageMetadata } from "@/lib/seo";
 import { areaGroups } from "@/content/site";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Luxury Kitchens Atlanta | Service Areas",
+  title: "Luxury Kitchen Design Atlanta, Buckhead & Alpharetta",
   description:
     "Luxury German kitchens across Atlanta, Buckhead, Midtown, Sandy Springs, Alpharetta, Marietta, Lake Oconee and selected residences across Georgia.",
   path: "/service-areas",

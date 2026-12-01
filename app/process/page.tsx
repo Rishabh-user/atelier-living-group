@@ -22,7 +22,7 @@ import {
 export const metadata: Metadata = pageMetadata({
   title: "Our Design-Build Process",
   description:
-    "Inspire, Experience, Plan: how Atelier Living Group takes a luxury kitchen from first conversation through specification, construction coordination and installation.",
+    "Inspire, Experience, Plan: how Atelier Living Group takes a luxury kitchen from first conversation to specification, coordination and installation.",
   path: "/process",
   // Both banner plates are square or portrait, so the 1200x630 card wins.
 });

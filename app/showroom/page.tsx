@@ -30,7 +30,7 @@ import {
 } from "@/content/site";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Poggenpohl Showroom in Buckhead, Atlanta",
+  title: "Poggenpohl Buckhead Showroom | Terminus 100 Atlanta",
   description:
     `Visit the Poggenpohl showroom at Terminus 100, Buckhead: ${displayWord} kitchen displays, a full finish library and private consultations.`,
   path: "/showroom",

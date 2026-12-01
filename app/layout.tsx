@@ -4,6 +4,7 @@ import localFont from "next/font/local";
 
 import AttributionCapture from "@/components/AttributionCapture";
 import GoogleTagManager from "@/components/GoogleTagManager";
+import MobileActionBar from "@/components/MobileActionBar";
 import TrackingEvents from "@/components/TrackingEvents";
 import { GTM_ID } from "@/lib/analytics";
 import SiteChrome from "@/components/SiteChrome";
@@ -140,6 +141,7 @@ export default function RootLayout({
         <SiteChrome nav={<SiteNav />} footer={<SiteFooter />}>
           {children}
         </SiteChrome>
+        <MobileActionBar />
       </body>
     </html>
   );

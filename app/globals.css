@@ -7416,3 +7416,32 @@ main:has(.invite-section:last-child) + .footer-v2 > .shell {
 .form-privacy { opacity: .8; }
 .form-privacy[hidden], .form-steps[hidden] { display: none; }
 
+
+/* Mobile action bar: phones only */
+.mobile-bar { display: none; }
+@media (max-width: 767px) {
+  .mobile-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: 50;
+    background: #111;
+    border-top: 1px solid rgba(255,255,255,.14);
+    padding-bottom: env(safe-area-inset-bottom);
+    box-shadow: 0 -6px 20px rgba(0,0,0,.18);
+    transition: transform .3s ease;
+  }
+  .mobile-bar[data-hidden="true"] { transform: translateY(110%); }
+  .mobile-bar a {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 54px; font-size: 12px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; text-decoration: none;
+  }
+  .mobile-bar-call { color: #fff; border-right: 1px solid rgba(255,255,255,.14); }
+  .mobile-bar-call svg { width: 16px; height: 16px; }
+  .mobile-bar-book { background: #f5f2ea; color: #111; }
+  /* Keep the bottom of every page (footer links, back to top) clear of the bar. */
+  body { padding-bottom: calc(54px + env(safe-area-inset-bottom)); }
+}
+@media (prefers-reduced-motion: reduce) { .mobile-bar { transition: none; } }
+

@@ -37,7 +37,7 @@ const banner = [
 
 
 export const metadata: Metadata = pageMetadata({
-  title: "Blog | Kitchen Design Ideas and Poggenpohl News",
+  title: "Kitchen Design Blog | Poggenpohl Atlanta",
   description:
     "Ideas on luxury kitchen design, materials, planning and living well, from the Atelier Living Group team in Atlanta.",
   path: "/blog",

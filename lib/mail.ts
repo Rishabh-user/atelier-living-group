@@ -37,6 +37,8 @@ export type Enquiry = {
   zip: string;
   investment: string;
   timeline: string;
+  /** trade = architect / designer / builder / developer. */
+  leadType: "trade" | "homeowner";
   /** Ad click id, UTM tags, landing page and referrer from the visit. */
   attribution: {
     gclid: string;
@@ -204,6 +206,7 @@ function teamMessage(enquiry: Enquiry, from: string) {
     `Interested in: ${enquiry.projectType || "-"}`,
     `Investment:    ${enquiry.investment || "-"}`,
     `Timeline:      ${enquiry.timeline || "-"}`,
+    `Lead type:     ${enquiry.leadType === "trade" ? "TRADE (architect / designer / builder)" : "Homeowner"}`,
     ...(enquiry.attribution.utmSource || enquiry.attribution.gclid || enquiry.attribution.landingPage
       ? [
           "",
@@ -239,6 +242,12 @@ function teamMessage(enquiry: Enquiry, from: string) {
     detailRow("Interested in", escapeHtml(enquiry.projectType || "Not specified")),
     detailRow("Investment", escapeHtml(enquiry.investment || "Not specified")),
     detailRow("Timeline", escapeHtml(enquiry.timeline || "Not specified")),
+    detailRow(
+      "Lead type",
+      enquiry.leadType === "trade"
+        ? `<strong style="color:${GOLD}">Trade</strong> (architect / designer / builder)`
+        : "Homeowner",
+    ),
     detailRow("Form", escapeHtml(form)),
     ...attributionRows(enquiry),
   ].join("");
@@ -270,7 +279,7 @@ function teamMessage(enquiry: Enquiry, from: string) {
     ...(enquiry.email
       ? { replyTo: { name: oneLine(enquiry.name), address: enquiry.email } }
       : {}),
-    subject: oneLine(`New enquiry: ${topic} \u2014 ${enquiry.name}`),
+    subject: oneLine(`${enquiry.leadType === "trade" ? "[TRADE] " : ""}New enquiry: ${topic} \u2014 ${enquiry.name}`),
     text,
     html: shell({
       preheader: `${enquiry.name} asked about ${topic.toLowerCase()}.`,

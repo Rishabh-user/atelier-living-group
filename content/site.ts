@@ -547,12 +547,23 @@ export const faqs = [
   },
 ];
 
+/**
+ * Exact public profile addresses: the Google Business Profile, Instagram,
+ * Facebook, LinkedIn, Houzz, YouTube and so on. Add them here and they are
+ * published in the business schema as "sameAs", which ties the website to
+ * those profiles in Google's knowledge graph. Leave empty until they are
+ * confirmed: a wrong link is worse than none.
+ */
+export const socialProfiles: string[] = [];
+
 export const structuredData = [
   {
     "@context": "https://schema.org",
-    "@type": ["LocalBusiness", "HomeAndConstructionBusiness"],
+    "@type": ["FurnitureStore", "HomeAndConstructionBusiness"],
     "@id": `${siteUrl}/#business`,
-    name: "Atelier Living Group",
+    name: "Poggenpohl Atlanta | Atelier Living Group",
+    alternateName: "Poggenpohl Atlanta",
+    legalName: "Atelier Living Group",
     url: siteUrl,
     image: [
       `${siteUrl}/og.png`,
@@ -561,12 +572,14 @@ export const structuredData = [
       `${siteUrl}${images.segmento}`,
     ],
     description:
-      "Exclusive Poggenpohl dealer for Atlanta and Georgia specializing in luxury kitchen design-build, premium remodeling, high-end appliances, custom cabinetry and German-made kitchen systems.",
+      "Exclusive Poggenpohl dealer for Atlanta and Georgia. Bespoke German luxury kitchens, architectural cabinetry, and private showroom consultations in Buckhead.",
     slogan: "Spaces That Inspire",
     logo: `${siteUrl}/brand/atelier-logo-on-light.png`,
     telephone: phoneHref.replace("tel:", ""),
     priceRange: "$$$$",
     hasMap: address.mapsUrl,
+    // The Google Business Profile and social pages, once they exist (see socialProfiles).
+    ...(socialProfiles.length > 0 ? { sameAs: socialProfiles } : {}),
     // Built from `hours` above, so the page and the search data cannot disagree.
     openingHoursSpecification: openingHoursSpec(),
     address: {

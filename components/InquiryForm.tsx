@@ -14,7 +14,13 @@ import {
 import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
 
-import { INVESTMENT_OPTIONS, PROJECT_OPTIONS, TIMELINE_OPTIONS } from "@/content/form-options";
+import {
+  INVESTMENT_OPTIONS,
+  PROJECT_OPTIONS,
+  TIMELINE_OPTIONS,
+  isQualifiedLead,
+  leadTypeFor,
+} from "@/content/form-options";
 import { phone, phoneHref } from "@/content/site";
 import { track } from "@/lib/analytics";
 import { ATTRIBUTION_KEYS, readAttribution } from "@/lib/attribution";
@@ -76,6 +82,14 @@ const STEP_TWO: FieldDef[] = [
 
 const STEP_ONE_NAMES = STEP_ONE.map((f) => f.name);
 
+/** Everything on one screen, for flows that already asked the first question (the homepage invite). */
+const SINGLE_STEP: FieldDef[] = [
+  STEP_ONE[0],
+  STEP_ONE[1],
+  { ...STEP_ONE[2], full: false },
+  ...STEP_TWO,
+];
+
 type Errors = Partial<Record<string, string>>;
 
 const looksLikeEmail = (value: string) => /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/.test(value);
@@ -88,6 +102,7 @@ export default function InquiryForm({
   defaultProjectType,
   lockedProjectType,
   hideProgress = false,
+  singleStep = false,
 }: {
   source: Source;
   className?: string;
@@ -98,6 +113,8 @@ export default function InquiryForm({
   lockedProjectType?: string;
   /** Hides the "Step 1 of 2" header when the form sits inside a flow that shows its own steps. */
   hideProgress?: boolean;
+  /** Show every field at once, with no Continue / Back. Used where a step 1 already happened elsewhere. */
+  singleStep?: boolean;
 }) {
   // Deterministic ids rather than useId(). Each variant appears at most once
   // per page, so these are unique, and stable ids keep the aria-describedby
@@ -153,8 +170,16 @@ export default function InquiryForm({
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (status === "sending") return;
-    // Enter on step 1 moves on instead of sending half a form.
-    if (step === 1) {
+    if (singleStep) {
+      // One screen: check the contact fields in the browser, then send.
+      const found = validateStepOne(new FormData(event.currentTarget));
+      if (Object.keys(found).length > 0) {
+        setErrors(found);
+        setFormMessage("Please correct the highlighted fields.");
+        return;
+      }
+    } else if (step === 1) {
+      // Enter on step 1 moves on instead of sending half a form.
       goNext();
       return;
     }
@@ -202,6 +227,8 @@ export default function InquiryForm({
           project_type: body.projectType || undefined,
           investment_range: body.investment || undefined,
           timeline: body.timeline || undefined,
+          lead_type: leadTypeFor(body.projectType),
+          lead_qualified: isQualifiedLead(body.projectType, body.investment),
           lead_zip: body.zip || undefined,
         });
         setStatus("sent");
@@ -363,7 +390,7 @@ export default function InquiryForm({
       onSubmit={handleSubmit}
       noValidate
     >
-      <div className="form-steps" hidden={hideProgress}>
+      <div className="form-steps" hidden={hideProgress || singleStep}>
         <p aria-live="polite">
           <strong>Step {step} of 2</strong>
           <span aria-hidden="true"> · </span>
@@ -379,13 +406,19 @@ export default function InquiryForm({
         <input type="hidden" name="projectType" value={lockedProjectType} />
       ) : null}
 
-      {/* Both steps stay in the page so nothing typed is lost when going back. */}
-      <div className={grid} style={step === 1 ? undefined : { display: "none" }}>
-        {STEP_ONE.map(renderField)}
-      </div>
-      <div className={grid} style={step === 2 ? undefined : { display: "none" }}>
-        {STEP_TWO.map(renderField)}
-      </div>
+      {singleStep ? (
+        <div className={grid}>{SINGLE_STEP.map(renderField)}</div>
+      ) : (
+        <>
+          {/* Both steps stay in the page so nothing typed is lost when going back. */}
+          <div className={grid} style={step === 1 ? undefined : { display: "none" }}>
+            {STEP_ONE.map(renderField)}
+          </div>
+          <div className={grid} style={step === 2 ? undefined : { display: "none" }}>
+            {STEP_TWO.map(renderField)}
+          </div>
+        </>
+      )}
 
       {/* Hidden attribution: Google Ads click id, UTM tags, landing page, referrer. */}
       {ATTRIBUTION_KEYS.map((key) => (
@@ -405,7 +438,7 @@ export default function InquiryForm({
       </div>
 
       <div className="form-actions">
-        {step === 2 ? (
+        {step === 2 && !singleStep ? (
           <Button
             type="button"
             variant="outline"
@@ -428,7 +461,7 @@ export default function InquiryForm({
               <Loader2 className="animate-spin" />
               Sending
             </>
-          ) : step === 1 ? (
+          ) : step === 1 && !singleStep ? (
             <>
               Continue
               <ArrowRight />
