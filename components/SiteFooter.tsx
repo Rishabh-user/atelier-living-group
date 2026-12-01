@@ -2,6 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUp, MapPin, Phone } from "lucide-react";
 
+import SocialIcons from "@/components/SocialIcons";
+
 import {
   address,
   collectionCards,
@@ -64,6 +66,7 @@ export default function SiteFooter() {
               <Phone aria-hidden="true" />
               {phone}
             </a>
+            <SocialIcons className="social-icons-footer" />
             <div className="footer-v2-dealer">
               <Image
                 className="brand-logo on-dark"

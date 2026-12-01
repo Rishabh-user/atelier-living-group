@@ -42,6 +42,18 @@ export default function TeamSection() {
               <div className="team-head">
                 <h3>{person.name}</h3>
                 <p className="team-title">{person.title}</p>
+                {person.email ? (
+                  <a className="team-mail" href={`mailto:${person.email}`} aria-label={`Send an email to ${person.name}`}>
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                      <rect x="3" y="5" width="18" height="14" rx="1.5" />
+                      <path d="m3.5 6.5 8.5 6.5 8.5-6.5" />
+                    </svg>
+                    <span className="team-mail-text">
+                      <small>Email {person.name.split(" ")[0]}</small>
+                      <b>{person.email}</b>
+                    </span>
+                  </a>
+                ) : null}
               </div>
               {person.bio.length > 0 ? (
                 <div className="team-bio-wrap">

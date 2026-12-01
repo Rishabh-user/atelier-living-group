@@ -553,8 +553,19 @@ export const faqs = [
  * published in the business schema as "sameAs", which ties the website to
  * those profiles in Google's knowledge graph. Leave empty until they are
  * confirmed: a wrong link is worse than none.
+ *
+ * To switch on the footer and side icons, paste each address into `url` in
+ * socialLinks below. An icon with no address links to "#" and does nothing when clicked.
  */
-export const socialProfiles: string[] = [];
+export const socialLinks: { id: "instagram" | "facebook" | "houzz" | "youtube"; label: string; url: string }[] = [
+  { id: "instagram", label: "Instagram", url: "" },
+  { id: "facebook", label: "Facebook", url: "" },
+  { id: "houzz", label: "Houzz", url: "" },
+  { id: "youtube", label: "YouTube", url: "" },
+];
+
+/** The addresses that have been filled in above, for the business schema. */
+export const socialProfiles: string[] = socialLinks.map((l) => l.url).filter(Boolean);
 
 export const structuredData = [
   {
