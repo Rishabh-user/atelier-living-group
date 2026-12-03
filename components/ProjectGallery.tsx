@@ -7,6 +7,26 @@ import PhotoViewer from "@/components/PhotoViewer";
 import Reveal from "@/components/Reveal";
 import type { ShowroomProject } from "@/content/showroom-projects";
 
+/** Turns a web address in a credit (www.example.com, example.com) into a link. */
+function credit(text: string) {
+  return text.split("|").map((part, i) => {
+    const t = part.trim();
+    const isSite = /^(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i.test(t);
+    return (
+      <span key={i}>
+        {i > 0 ? <span className="credit-sep"> · </span> : null}
+        {isSite ? (
+          <a href={`https://${t.replace(/^https?:\/\//, "")}`} target="_blank" rel="noopener noreferrer">
+            {t.replace(/^www\./i, "")}
+          </a>
+        ) : (
+          t
+        )}
+      </span>
+    );
+  });
+}
+
 export default function ProjectGallery({
   project,
   index,
@@ -47,9 +67,8 @@ export default function ProjectGallery({
           </span>
         )}
         <div>
-          <p className="project-place">{project.place}</p>
+          {project.place ? <p className="project-place">{project.place}</p> : null}
           <h3>{project.title}</h3>
-          <p className="project-copy">{project.description}</p>
           {project.credits?.length || project.photography ? (
             <dl className="project-credits">
               {project.credits?.map((credit) => (
@@ -61,11 +80,12 @@ export default function ProjectGallery({
               {project.photography ? (
                 <div>
                   <dt>Photography</dt>
-                  <dd>{project.photography}</dd>
+                  <dd>{credit(project.photography)}</dd>
                 </div>
               ) : null}
             </dl>
           ) : null}
+          {project.description ? <p className="project-copy">{project.description}</p> : null}
         </div>
       </Reveal>
       <div className="project-gallery">

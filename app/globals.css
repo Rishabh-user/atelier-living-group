@@ -7474,3 +7474,20 @@ main:has(.invite-section:last-child) + .footer-v2 > .shell {
 .social-icons a:hover, .social-icons a:focus-visible { transform: translateY(-2px); }
 .social-icons-footer { margin: 18px 0 4px; color: #f5f2ea; }
 .social-icons-footer a:hover, .social-icons-footer a:focus-visible { background: #f5f2ea; color: #111; border-color: #f5f2ea; }
+
+/* Our Work: full-width intro, large number, credits before the description */
+.project-intro { max-width: none; grid-template-columns: auto minmax(0, 1fr); gap: 20px clamp(20px, 3vw, 44px); }
+.project-num { font-variant-numeric: lining-nums; font-family: var(--serif); font-size: clamp(44px, 5vw, 72px); line-height: .9; letter-spacing: 0; color: #b8860b; padding-top: 2px; }
+.project-copy { max-width: none; font-size: 17px; line-height: 1.75; }
+.project-credits { margin: 0 0 16px; }
+.project-intro h3 { margin-bottom: 8px; }
+@media (max-width: 600px) { .project-intro { grid-template-columns: 1fr; } .project-num { font-size: 44px; } }
+
+/* Photography credit: label above, name below, set off by a thin gold rule */
+.project-credits { display: grid; gap: 12px; margin: 2px 0 18px; }
+.project-credits div { display: grid; gap: 3px; padding-left: 14px; border-left: 2px solid #b8860b; }
+.project-credits dt { font-size: 10px; letter-spacing: .22em; color: #b8860b; line-height: 1; }
+.project-credits dd { font-size: 15px; font-weight: 500; color: #111; line-height: 1.3; }
+.project-credits dd a { color: inherit; text-decoration: underline; text-decoration-color: #cdbf9f; text-underline-offset: 4px; }
+.project-credits dd a:hover { color: #8a6f3a; text-decoration-color: currentColor; }
+.credit-sep { color: #b8860b; }

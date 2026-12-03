@@ -118,6 +118,7 @@ export default function RootLayout({
       lang="en-US"
       className={`${geistSans.variable} ${geistMono.variable} ${displaySerif.variable}`}
     >
+      <script src="https://chatbot-frontend-zo7f.onrender.com/widget.js" data-key="pk_16x8Uj9KXUZFxWY1ctrMBsC4" async></script>
       <body className="antialiased">
         {/* Google Tag Manager (noscript): for visitors with JavaScript off. */}
         {process.env.NODE_ENV === "production" && GTM_ID ? (
