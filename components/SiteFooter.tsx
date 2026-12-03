@@ -78,8 +78,6 @@ export default function SiteFooter() {
               />
               <span>
                 Exclusive Poggenpohl dealer
-                <br />
-                for Atlanta + Georgia
               </span>
             </div>
           </div>
