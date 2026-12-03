@@ -30,7 +30,7 @@ export const team: TeamMember[] = [
     slug: "john-coulter",
     name: "John Coulter",
     title: "Studio Manager",
-    photo: "john-coulter-full.jpg",
+    photo: "john-coulter-portrait.jpg",
     email: "john@atelierlivinggroup.com",
     bio: [
       "Born in Pennsylvania and raised during my formative years in Ireland, I was fortunate to experience a country rich in charm, warmth, and hospitality, where family and food are at the heart of everyday life. These early experiences helped shape my appreciation for the home and inspired my passion for home construction and kitchen design.",
@@ -43,7 +43,7 @@ export const team: TeamMember[] = [
     slug: "felipe-monsalve",
     name: "Felipe Monsalve",
     title: "Partnerships Manager",
-    photo: "felipe-monsalve-full.jpg",
+    photo: "felipe-monsalve-portrait.jpg",
     email: "felipe@atelierlivinggroup.com",
     bio: [
       "I grew up in Venezuela loving fashion and cars. I still get dressed like I’m about to walk a runway. To me, style is one of the most joyful ways to show who you are.",
@@ -55,7 +55,7 @@ export const team: TeamMember[] = [
     slug: "natalia-harvey",
     name: "Natalia Harvey",
     title: "Design Manager",
-    photo: "natalia-harvey-full.jpg",
+    photo: "natalia-harvey-portrait.jpg",
     email: "natalia@atelierlivinggroup.com",
     bio: [
       "I was born and raised in Colombia, a place full of warmth, color, and life, where people are friendly, music is always playing, and there’s always a reason to find the good in things. Growing up surrounded by that energy gave me an appreciation for beautiful surroundings, quality, and the little details that make a space special.",
