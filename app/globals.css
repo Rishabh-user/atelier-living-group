@@ -7491,3 +7491,20 @@ main:has(.invite-section:last-child) + .footer-v2 > .shell {
 .project-credits dd a { color: inherit; text-decoration: underline; text-decoration-color: #cdbf9f; text-underline-offset: 4px; }
 .project-credits dd a:hover { color: #8a6f3a; text-decoration-color: currentColor; }
 .credit-sep { color: #b8860b; }
+
+/* Heritage ("Since 1892"): a framed image with space around it, so it no longer butts up against the hero slider */
+.heritage {
+  min-height: 0;
+  padding: clamp(32px, 3.5vw, 56px) var(--edge) 0;
+  column-gap: clamp(32px, 5vw, 80px);
+  align-items: center;
+}
+.heritage-media { align-self: stretch; }
+.heritage-media img { height: 100%; min-height: 520px; max-height: 680px; }
+.heritage-copy { padding: 0; }
+@media (max-width: 960px) {
+  .heritage { padding: 56px 24px; row-gap: 32px; }
+  .heritage-media img { min-height: 0; max-height: none; }
+}
+
+.heritage + .collections-ed { padding-top: clamp(56px, 6vw, 88px); }
