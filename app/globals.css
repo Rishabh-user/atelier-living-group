@@ -7508,3 +7508,34 @@ main:has(.invite-section:last-child) + .footer-v2 > .shell {
 }
 
 .heritage + .collections-ed { padding-top: clamp(56px, 6vw, 88px); }
+
+/* Team on phones: bigger photo above the name, and a smaller email button that fits one line */
+@media (max-width: 700px) {
+  .team-card { grid-template-columns: minmax(0, 1fr); grid-template-areas: "photo" "head" "bio"; row-gap: 16px; align-items: start; }
+  .team-photo, .team-photo:not(.team-photo-empty) { width: min(72%, 280px); max-width: none; }
+  .team-mail { margin-top: 12px; padding: 8px 14px 8px 12px; gap: 10px; }
+  .team-mail svg { width: 16px; height: 16px; }
+  .team-mail-text small { font-size: 9px; }
+  .team-mail-text b { font-size: 13px; overflow-wrap: normal; white-space: nowrap; }
+}
+
+/* Team, all widths: the email never breaks across lines, and there is room between the head (name, title, email) and the bio */
+.team-mail-text b { white-space: nowrap; overflow-wrap: normal; }
+.team-head { padding-bottom: 4px; }
+@media (max-width: 1280px) and (min-width: 701px) {
+  .team-card {
+    grid-template-columns: clamp(150px, 20vw, 210px) minmax(0, 1fr);
+    grid-template-areas: "photo head" "photo bio";
+    grid-template-rows: auto 1fr;
+    column-gap: clamp(24px, 3.5vw, 44px);
+    row-gap: 0;
+    align-items: start;
+  }
+  .team-head { margin-bottom: 20px; }
+  .team-bio-wrap { padding-top: 0; }
+}
+@media (max-width: 700px) {
+  .team-head { margin-bottom: 0; }
+}
+
+@media (min-width: 1281px) { .team-card { grid-template-columns: clamp(170px, 16vw, 230px) minmax(300px, 0.8fr) minmax(0, 2fr); } }
