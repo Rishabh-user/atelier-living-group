@@ -226,6 +226,30 @@ export default function ShowroomPage() {
                 </Reveal>
               ))}
           </div>
+          <Reveal delay={120}>
+            <ul className="arrival-photos">
+              <li>
+                <Image
+                  src="/showroom/entrance-door.jpg"
+                  alt="The glass entrance doors to the Poggenpohl showroom, Unit 125, with the Poggenpohl mat inside"
+                  width={1122}
+                  height={1402}
+                  sizes="(max-width: 700px) 100vw, 420px"
+                />
+                <span>Our entrance, Unit 125</span>
+              </li>
+              <li>
+                <Image
+                  src="/showroom/entrance-storefront.jpg"
+                  alt="The glass frontage of the Poggenpohl showroom at Terminus 100, with the Poggenpohl signs above the windows"
+                  width={1122}
+                  height={1402}
+                  sizes="(max-width: 700px) 100vw, 420px"
+                />
+                <span>The Poggenpohl frontage at Terminus 100</span>
+              </li>
+            </ul>
+          </Reveal>
         </div>
       </section>
 

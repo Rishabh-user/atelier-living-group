@@ -7539,3 +7539,27 @@ main:has(.invite-section:last-child) + .footer-v2 > .shell {
 }
 
 @media (min-width: 1281px) { .team-card { grid-template-columns: clamp(170px, 16vw, 230px) minmax(300px, 0.8fr) minmax(0, 2fr); } }
+
+/* Showroom: entrance photos under "Parking and entrance" (shown whole, never cropped) */
+.arrival-photos { list-style: none; margin: clamp(28px, 4vw, 48px) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: clamp(16px, 3vw, 32px); }
+.arrival-photos li { flex: 0 1 420px; min-width: 0; }
+.arrival-photos img { display: block; width: 100%; height: auto; background: #eee9df; }
+.arrival-photos span { display: block; margin-top: 10px; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: #6f6a60; }
+@media (max-width: 700px) { .arrival-photos li { flex-basis: 100%; } }
+
+/* Contact: small entrance photo beside a "look for this door" note */
+.contact-entrance { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 16px; align-items: center; margin: 18px 0 22px; }
+.contact-entrance img { display: block; width: 100%; height: auto; }
+.contact-entrance figcaption { font-size: 14px; line-height: 1.5; }
+.contact-entrance strong { display: block; margin-bottom: 2px; }
+
+
+/* Showroom entrance photos: same two columns and width as the Parking / Entrance cards above */
+.arrival-photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; max-width: 980px; margin: 20px 0 0; }
+.arrival-photos li { flex: none; }
+@media (max-width: 700px) { .arrival-photos { grid-template-columns: minmax(0, 1fr); } }
+
+/* Contact: larger entrance photo next to its note */
+.contact-entrance { grid-template-columns: minmax(150px, 44%) minmax(0, 1fr); gap: 20px; }
+.contact-entrance figcaption { font-size: 15px; }
+@media (max-width: 480px) { .contact-entrance { grid-template-columns: 130px minmax(0, 1fr); } }

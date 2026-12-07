@@ -152,6 +152,20 @@ export default async function ContactPage({
                 </table>
               </div>
 
+              <figure className="contact-entrance">
+                <Image
+                  src="/showroom/entrance-door.jpg"
+                  alt="The glass entrance doors to the Poggenpohl showroom, Unit 125"
+                  width={1122}
+                  height={1402}
+                  sizes="120px"
+                />
+                <figcaption>
+                  <strong>Look for this door</strong>
+                  Our entrance at Unit 125, Terminus 100.
+                </figcaption>
+              </figure>
+
               <Button asChild variant="light" size="wide" className="w-full">
                 <a
                   href={address.mapsUrl}
