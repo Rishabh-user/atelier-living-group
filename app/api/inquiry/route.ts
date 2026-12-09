@@ -1,5 +1,5 @@
 import { INVESTMENT_OPTIONS, TIMELINE_OPTIONS, leadTypeFor } from "@/content/form-options";
-import { phone } from "@/content/site";
+import { getSite } from "@/lib/cms/site";
 import { getDb, isDatabaseConfigured } from "@/db";
 import { inquiries } from "@/db/schema";
 import { sql } from "drizzle-orm";
@@ -119,7 +119,8 @@ async function ensureTable(db: ReturnType<typeof getDb>): Promise<void> {
   }
 }
 
-const fallbackMessage = `We could not send that request right now. Please call ${phone} and we will take the details directly.`;
+const fallbackFor = (phone: string) =>
+  `We could not send that request right now. Please call ${phone} and we will take the details directly.`;
 
 export async function POST(request: Request): Promise<Response> {
   let payload: Payload;
@@ -206,7 +207,7 @@ export async function POST(request: Request): Promise<Response> {
       "inquiry received but neither Gmail nor a database is configured",
       { source, name, email, phone: phoneNumber, zip, projectType },
     );
-    return json({ ok: false, message: fallbackMessage }, 503);
+    return json({ ok: false, message: fallbackFor((await getSite()).phone) }, 503);
   }
 
   let delivered = false;
@@ -253,7 +254,7 @@ export async function POST(request: Request): Promise<Response> {
   if (!delivered) {
     // Keep the details in the server log so the lead is not lost.
     console.error("inquiry could not be delivered", enquiry);
-    return json({ ok: false, message: fallbackMessage }, 502);
+    return json({ ok: false, message: fallbackFor((await getSite()).phone) }, 502);
   }
 
   return json({ ok: true }, 201);

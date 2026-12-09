@@ -1,13 +1,13 @@
 import Image from "next/image";
 import InquiryForm from "@/components/InquiryForm";
-import { phone, phoneHref } from "@/content/site";
+import { getSite } from "@/lib/cms/site";
 
 const DEFAULT_IMAGE = "/consultation/begin-with-the-space.jpg";
 const DEFAULT_ALT =
   "A Poggenpohl island in warm stone beneath white curtains, in a house of brick and timber";
 
 /** Closing conversion band, shared by every inner page. */
-export default function ConsultationBand({
+export default async function ConsultationBand({
   eyebrow = "Private Consultation",
   title = "Begin with the space, not the product.",
   copy = "Tell us about the residence, the architecture and the way you want to live. Atelier Living Group will guide the first conversation and prepare the right kitchen design, cabinetry, remodeling or design-build path.",
@@ -20,6 +20,7 @@ export default function ConsultationBand({
   image?: string;
   imageAlt?: string;
 }) {
+  const { phone, phoneHref } = await getSite();
   return (
     <section className="consultation" id="consultation">
       <div className="consultation-image">

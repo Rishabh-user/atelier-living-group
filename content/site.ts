@@ -83,9 +83,9 @@ function to24h(text: string): string {
 }
 
 /** schema.org opening hours from `hours`, grouping days that share a time. Closed days are left out. */
-export function openingHoursSpec() {
+export function openingHoursSpec(rows: { day: string; time: string }[] = hours) {
   const groups = new Map<string, string[]>();
-  for (const row of hours) {
+  for (const row of rows) {
     const [from, to] = row.time.split(/\s*[\u2013-]\s*/);
     const opens = from ? to24h(from) : "";
     const closes = to ? to24h(to) : "";
@@ -567,7 +567,17 @@ export const socialLinks: { id: "instagram" | "facebook" | "houzz" | "youtube"; 
 /** The addresses that have been filled in above, for the business schema. */
 export const socialProfiles: string[] = socialLinks.map((l) => l.url).filter(Boolean);
 
-export const structuredData = [
+export type SchemaInput = {
+  address: Pick<typeof address, "mapsUrl" | "schemaStreet" | "city" | "region" | "postalCode" | "latitude" | "longitude">;
+  phoneHref: string;
+  hours: { day: string; time: string }[];
+  socialProfiles: string[];
+};
+
+/** The business schema for the homepage. Pass edited settings, or leave it to use the shipped values. */
+export function buildStructuredData(input: SchemaInput) {
+  const { address, phoneHref, hours, socialProfiles } = input;
+  return [
   {
     "@context": "https://schema.org",
     "@type": ["FurnitureStore", "HomeAndConstructionBusiness"],
@@ -592,7 +602,7 @@ export const structuredData = [
     // The Google Business Profile and social pages, once they exist (see socialProfiles).
     ...(socialProfiles.length > 0 ? { sameAs: socialProfiles } : {}),
     // Built from `hours` above, so the page and the search data cannot disagree.
-    openingHoursSpecification: openingHoursSpec(),
+    openingHoursSpecification: openingHoursSpec(hours),
     address: {
       "@type": "PostalAddress",
       streetAddress: address.schemaStreet,
@@ -634,7 +644,10 @@ export const structuredData = [
       "Luxury kitchen design-build, custom cabinetry, high-end appliances and Poggenpohl German cabinets in Atlanta and Georgia.",
     publisher: { "@id": `${siteUrl}/#business` },
   },
-];
+  ];
+}
+
+export const structuredData = buildStructuredData({ address, phoneHref, hours, socialProfiles });
 
 /** Lives on /faq, where the questions are shown. */
 export const faqLd = {

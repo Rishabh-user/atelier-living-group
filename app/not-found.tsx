@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
-import { navLinks, phone, phoneHref } from "@/content/site";
+import { getSite } from "@/lib/cms/site";
 
 /**
  * Next's built-in 404 renders unstyled and, more importantly, carries no
@@ -14,19 +14,20 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true },
 };
 
-export default function NotFound() {
+export default async function NotFound() {
+  const { navLinks, phone, phoneHref } = await getSite();
   return (
-    <section className="section-pad">
-      <div className="shell">
+    <section className="not-found">
+      <div className="shell not-found-shell">
         <p className="eyebrow dark">Error 404</p>
         <h1 className="not-found-title">This page has moved or never existed.</h1>
-        <p className="mt-5 max-w-[60ch] text-[17px] leading-relaxed">
+        <p className="not-found-copy">
           Nothing is here at that address. The pages below cover the studio, the
-          Buckhead showroom and how a project runs — or call us and we will
+          Buckhead showroom and how a project runs, or call us and we will
           point you at the right one.
         </p>
 
-        <nav className="mt-9 flex flex-wrap gap-3" aria-label="Site sections">
+        <nav className="not-found-links" aria-label="Site sections">
           {navLinks.map((link) => (
             <Button asChild key={link.href} variant="outline" size="wide">
               <Link href={link.href} scroll={false}>
@@ -34,10 +35,10 @@ export default function NotFound() {
               </Link>
             </Button>
           ))}
-          <Button asChild variant="default" size="wide">
-            <a href={phoneHref}>Call {phone}</a>
-          </Button>
         </nav>
+        <Button asChild variant="default" size="wide">
+          <a href={phoneHref}>Call {phone}</a>
+        </Button>
       </div>
     </section>
   );

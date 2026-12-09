@@ -1,11 +1,11 @@
 "use client";
 
-import { socialLinks } from "@/content/site";
+import { useSite } from "@/components/SiteProvider";
 import { track } from "@/lib/analytics";
 
 const stroke = { fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 
-function Icon({ id }: { id: (typeof socialLinks)[number]["id"] }) {
+function Icon({ id }: { id: "instagram" | "facebook" | "houzz" | "youtube" }) {
   switch (id) {
     case "instagram":
       return (
@@ -39,6 +39,7 @@ function Icon({ id }: { id: (typeof socialLinks)[number]["id"] }) {
 
 /** Round social icons. An icon with no address yet links to "#" and does nothing when clicked. */
 export default function SocialIcons({ className = "" }: { className?: string }) {
+  const { socialLinks } = useSite();
   return (
     <ul className={`social-icons ${className}`.trim()} aria-label="Follow us">
       {socialLinks.map((s) => (

@@ -20,13 +20,8 @@
 
 import nodemailer from "nodemailer";
 
-import {
-  address,
-  hours,
-  phone,
-  phoneHref,
-  siteUrl,
-} from "@/content/site";
+import { siteUrl } from "@/content/site";
+import { getSite, type Site } from "@/lib/cms/site";
 
 export type Enquiry = {
   /** Which form it came from: home, contact or page. */
@@ -113,12 +108,13 @@ const button = (href: string, label: string, dark = true) =>
   `<a href="${escapeHtml(href)}" style="display:inline-block;background:${dark ? INK : "#ffffff"};color:${dark ? "#ffffff" : INK};border:1px solid ${INK};font-family:${SANS};font-size:12px;letter-spacing:2px;text-transform:uppercase;text-decoration:none;padding:14px 26px;margin:0 8px 8px 0">${escapeHtml(label)}</a>`;
 
 /** The shared frame: dark brand band, white card, quiet footer. */
-function shell(options: {
+function shell(site: Site, options: {
   preheader: string;
   eyebrow: string;
   body: string;
   footerNote: string;
 }) {
+  const { address } = site;
   const base = siteUrl.replace(/\/$/, "");
   return `<!doctype html>
 <html lang="en">
@@ -157,7 +153,7 @@ function shell(options: {
 const detailRow = (label: string, valueHtml: string) =>
   `<tr><td style="padding:11px 16px 11px 0;width:132px;vertical-align:top;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:${MUTED};border-bottom:1px solid ${LINE}">${escapeHtml(label)}</td><td style="padding:11px 0;vertical-align:top;border-bottom:1px solid ${LINE}">${valueHtml}</td></tr>`;
 
-function hoursTable() {
+function hoursTable(hours: Site["hours"]) {
   return `<table role="presentation" cellpadding="0" cellspacing="0" style="font-size:13px;line-height:1.9;color:${INK}">${hours
     .map(
       (row) =>
@@ -189,7 +185,7 @@ function attributionRows(enquiry: Enquiry): string[] {
   return rows.filter(([, value]) => value).map(([label, value]) => detailRow(label, escapeHtml(value)));
 }
 
-function teamMessage(enquiry: Enquiry, from: string) {
+function teamMessage(enquiry: Enquiry, from: string, site: Site) {
   const form = sourceLabels[enquiry.source] ?? enquiry.source;
   const message = enquiry.message || "";
   const when = receivedAt();
@@ -281,7 +277,7 @@ function teamMessage(enquiry: Enquiry, from: string) {
       : {}),
     subject: oneLine(`${enquiry.leadType === "trade" ? "[TRADE] " : ""}New enquiry: ${topic} \u2014 ${enquiry.name}`),
     text,
-    html: shell({
+    html: shell(site, {
       preheader: `${enquiry.name} asked about ${topic.toLowerCase()}.`,
       eyebrow: "New enquiry",
       body,
@@ -292,7 +288,8 @@ function teamMessage(enquiry: Enquiry, from: string) {
   };
 }
 
-function autoReply(enquiry: Enquiry, from: string) {
+function autoReply(enquiry: Enquiry, from: string, site: Site) {
+  const { address, hours, phone, phoneHref } = site;
   const first = oneLine(enquiry.name).split(" ")[0] || "there";
   const topic = enquiry.projectType;
   const base = siteUrl.replace(/\/$/, "");
@@ -372,7 +369,7 @@ function autoReply(enquiry: Enquiry, from: string) {
           <p style="margin:0 0 4px;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:${GOLD}">Visit the showroom</p>
           <p style="margin:0 0 14px;font-family:${SERIF};font-size:20px">${escapeHtml(address.building)} &middot; Buckhead</p>
           <p style="margin:0 0 14px;font-size:14px">${escapeHtml(address.street)}<br>${escapeHtml(address.city)}, ${escapeHtml(address.region)} ${escapeHtml(address.postalCode)}</p>
-          ${hoursTable()}
+          ${hoursTable(hours)}
         </td></tr>
       </table>
 
@@ -385,7 +382,7 @@ function autoReply(enquiry: Enquiry, from: string) {
     to: { name: oneLine(enquiry.name), address: enquiry.email },
     subject: `We have received your enquiry \u2014 ${SITE_NAME}`,
     text,
-    html: shell({
+    html: shell(site, {
       preheader: "Thank you for getting in touch. We will reply within one business day.",
       eyebrow: "Spaces That Inspire",
       body,
@@ -423,9 +420,10 @@ export async function sendEnquiryEmails(enquiry: Enquiry): Promise<boolean> {
   const name = env("MAIL_FROM_NAME") || SITE_NAME;
   const from = `"${oneLine(name).replace(/"/g, "")}" <${user}>`;
   const mail = transporter();
+  const site = await getSite();
 
   try {
-    await mail.sendMail(teamMessage(enquiry, from));
+    await mail.sendMail(teamMessage(enquiry, from, site));
   } catch (error) {
     console.error(
       "gmail rejected the enquiry email",
@@ -436,7 +434,7 @@ export async function sendEnquiryEmails(enquiry: Enquiry): Promise<boolean> {
 
   if (enquiry.email && env("MAIL_AUTOREPLY").toLowerCase() !== "false") {
     try {
-      await mail.sendMail(autoReply(enquiry, from));
+      await mail.sendMail(autoReply(enquiry, from, site));
     } catch (error) {
       // The team email went out; a failed confirmation is only worth a log line.
       console.error(

@@ -11,7 +11,7 @@ import Reveal from "@/components/Reveal";
 import { collectionPhotos, filmsFor } from "@/content/media";
 import { Button } from "@/components/ui/button";
 import { getProduct, products } from "@/content/products";
-import { phone, phoneHref } from "@/content/site";
+import { getSite } from "@/lib/cms/site";
 import { abs, breadcrumbLd, pageMetadata } from "@/lib/seo";
 
 type Params = { slug: string };
@@ -47,6 +47,7 @@ export default async function ProductPage({
 }: {
   params: Promise<Params>;
 }) {
+  const { phone, phoneHref } = await getSite();
   const product = getProduct((await params).slug);
   if (!product) notFound();
 

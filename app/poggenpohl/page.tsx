@@ -1,6 +1,6 @@
-import { displayWordCap } from "@/content/showroom-displays";
 import Image from "next/image";
 import type { Metadata } from "next";
+import { withSeo } from "@/lib/cms/seo";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
@@ -10,15 +10,13 @@ import PageBanner from "@/components/PageBanner";
 import Reveal from "@/components/Reveal";
 import { Button } from "@/components/ui/button";
 import { abs, breadcrumbLd, pageMetadata } from "@/lib/seo";
-import {
-  concepts,
-  images,
-  phone,
-  phoneHref,
-  poggenpohlBanner,
-} from "@/content/site";
+import { images } from "@/content/site";
+import { getSite } from "@/lib/cms/site";
+import { getContent } from "@/lib/cms/store";
+import { defaults, type PanelContent } from "@/content/cms/poggenpohl";
 
-export const metadata: Metadata = pageMetadata({
+export async function generateMetadata(): Promise<Metadata> {
+  return withSeo("poggenpohl", pageMetadata({
   title: "Poggenpohl Dealer for Atlanta & Georgia",
   description:
     "The exclusive Poggenpohl dealer for Atlanta and Georgia. Explore TAGLIO, ALVOLO, Solitaire, +MODO, +SEGMENTO and +VENOVO.",
@@ -28,13 +26,14 @@ export const metadata: Metadata = pageMetadata({
   imageWidth: 1920,
   imageHeight: 1080,
   imageAlt: "Poggenpohl German kitchen with architectural cabinetry",
-});
+}));
+}
 
 /**
  * The page is about the brand, and the dealership is the relationship worth
  * stating outright - it is the query this page competes for.
  */
-const poggenpohlLd = [
+const buildPoggenpohlLd = (concepts: PanelContent[]) => [
   breadcrumbLd([
     { name: "Home", path: "/" },
     { name: "Poggenpohl", path: "/poggenpohl" },
@@ -77,28 +76,7 @@ const poggenpohlLd = [
   },
 ];
 
-const collections = [
-  {
-    name: "TAGLIO",
-    href: "/poggenpohl/taglio",
-    image: "/products/taglio/taglio-09.jpg",
-    copy: "Sculpted 44 mm fronts with four slanted facets, drawn in light and shadow. The artistic fronts are placed selectively, so the whole kitchen stays calm.",
-  },
-  {
-    name: "ALVOLO",
-    href: "/poggenpohl/alvolo",
-    image: "/products/alvolo/alvolo-11.jpg",
-    copy: "Inspired by inclined wing surfaces, with light hidden in the handle strip and a stainless worktop and sink in one piece.",
-  },
-  {
-    name: "SOLITAIRE",
-    href: "/poggenpohl/solitaire",
-    image: "/products/solitaire/solitaire-03.jpg",
-    copy: "Showcase cabinets, the ONE A Wine and the Stage series: confident characters for your home, with space for beloved objects.",
-  },
-];
-
-type PanelItem = { name: string; href?: string; image: string; copy: string };
+type PanelItem = PanelContent;
 
 /**
  * Alternating image/text panels, shared by the collections and the design
@@ -148,21 +126,22 @@ function PanelList({ items }: { items: PanelItem[] }) {
   );
 }
 
-export default function PoggenpohlPage() {
+export default async function PoggenpohlPage() {
+  const [{ phone, phoneHref }, c] = await Promise.all([getSite(), getContent("page.poggenpohl", defaults)]);
   return (
     <>
-      <JsonLd data={poggenpohlLd} />
+      <JsonLd data={buildPoggenpohlLd(c.concepts.items)} />
 
       <PageBanner
         crumb="Poggenpohl"
-        title="German kitchen architecture, exclusively for Georgia."
-        intro="Poggenpohl has built kitchens in Herford since 1892. Atelier Living Group is its exclusive representative for Atlanta and the wider Georgia market."
-        tag="Made in Herford since 1892 — represented in Buckhead"
-        shots={poggenpohlBanner}
+        title={c.banner.title}
+        intro={c.banner.intro}
+        tag={c.banner.tag}
+        shots={c.banner.photos}
         actions={
           <>
             <Button asChild variant="default" size="wide">
-              <a href="#collections">Explore the collections</a>
+              <a href="#collections">{c.banner.buttonLabel}</a>
             </Button>
             <Button asChild variant="outline" size="wide">
               <a href={phoneHref}>Call {phone}</a>
@@ -178,24 +157,21 @@ export default function PoggenpohlPage() {
               &ldquo;
             </span>
             <blockquote>
-              <p>
-                Precision is not a finish you add at the end. It is decided in
-                the drawing, months before anything is built.
-              </p>
-              <cite>On German kitchen production</cite>
+              <p>{c.statement.quote}</p>
+                <cite>{c.statement.cite}</cite>
             </blockquote>
           </Reveal>
           <figure className="statement-media">
             <Image
-              src="/thesis/herford.jpg"
-              alt="The Poggenpohl headquarters in Herford, Germany, at dusk"
+              src={c.statement.image}
+              alt={c.statement.alt}
               width={1000}
               height={1000}
               sizes="(max-width: 960px) 100vw, 45vw"
             />
             <figcaption>
-              <strong>Herford, Germany</strong>
-              <span>Poggenpohl has built kitchens here since 1892</span>
+              <strong>{c.statement.captionTitle}</strong>
+              <span>{c.statement.captionText}</span>
             </figcaption>
           </figure>
         </div>
@@ -205,11 +181,11 @@ export default function PoggenpohlPage() {
         <div className="shell">
           <Reveal>
             <div className="section-heading">
-              <p className="eyebrow dark">Collections</p>
-              <h2>Three collections, one standard of making.</h2>
+              <p className="eyebrow dark">{c.collections.eyebrow}</p>
+              <h2>{c.collections.heading}</h2>
             </div>
           </Reveal>
-          <PanelList items={collections} />
+          <PanelList items={c.collections.items} />
         </div>
       </section>
 
@@ -218,48 +194,33 @@ export default function PoggenpohlPage() {
         <div className="shell">
           <Reveal>
             <div className="section-heading">
-              <p className="eyebrow dark">Design concepts</p>
-              <h2>Three architectures, one standard of making.</h2>
+              <p className="eyebrow dark">{c.concepts.eyebrow}</p>
+              <h2>{c.concepts.heading}</h2>
             </div>
           </Reveal>
-          <PanelList items={concepts} />
+          <PanelList items={c.concepts.items} />
         </div>
       </section>
 
       <section className="area-section section-pad" aria-label="Dealer role">
         <div className="shell area-grid">
           <Reveal>
-            <p className="eyebrow dark">What a dealer actually does</p>
-            <h2>The cabinetry is German. The planning is local.</h2>
-            <p>
-              A Poggenpohl kitchen is only as good as the plan behind it. We
-              translate the system into your residence: measuring the room,
-              resolving elevations to production tolerances, specifying finishes
-              and hardware, coordinating appliances, and overseeing installation.
-            </p>
+            <p className="eyebrow dark">{c.dealer.eyebrow}</p>
+            <h2>{c.dealer.heading}</h2>
+            <p>{c.dealer.text}</p>
           </Reveal>
           <Reveal delay={120}>
             <ul className="tick-list on-dark">
-              <li>
-                <ArrowRight aria-hidden="true" />
-                Exclusive Poggenpohl representation for Atlanta and Georgia
-              </li>
-              <li>
-                <ArrowRight aria-hidden="true" />
-                {displayWordCap} displays and a full finish library in Buckhead
-              </li>
-              <li>
-                <ArrowRight aria-hidden="true" />
-                Drawings and specifications your trades can build from
-              </li>
-              <li>
-                <ArrowRight aria-hidden="true" />
-                Installation oversight and a final walkthrough
-              </li>
+              {c.dealer.points.map((point, pi) => (
+                <li key={pi}>
+                  <ArrowRight aria-hidden="true" />
+                  {point.text}
+                </li>
+              ))}
             </ul>
             <Button asChild variant="light" size="wide" className="mt-9">
               <Link scroll={false} href="/showroom">
-                Visit the showroom
+                {c.dealer.buttonLabel}
                 <ArrowRight />
               </Link>
             </Button>
@@ -268,10 +229,10 @@ export default function PoggenpohlPage() {
       </section>
 
       <ConsultationBand
-        eyebrow="Poggenpohl enquiry"
-        title="Specify a Poggenpohl kitchen."
-        copy="Whether you are an architect writing a specification or a homeowner starting out, we will take you through the system properly."
-        image={images.modo}
+        eyebrow={c.consultation.eyebrow}
+        title={c.consultation.title}
+        copy={c.consultation.copy}
+        image={c.consultation.image}
       />
     </>
   );

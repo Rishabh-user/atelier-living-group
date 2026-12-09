@@ -4,14 +4,8 @@ import { ArrowUp, MapPin, Phone } from "lucide-react";
 
 import SocialIcons from "@/components/SocialIcons";
 
-import {
-  address,
-  collectionCards,
-  hours,
-  footerLinks,
-  phone,
-  phoneHref,
-} from "@/content/site";
+import { collectionCards } from "@/content/site";
+import { getSite } from "@/lib/cms/site";
 
 /** Awards won by Poggenpohl (see ASSETS.md). Marks are cut from the artwork so
  *  they can share one baseline; the names are real text. */
@@ -27,7 +21,8 @@ const awards = [
   { file: "superbrands", label: "Superbrands Germany", w: 320, h: 137 },
 ];
 
-export default function SiteFooter() {
+export default async function SiteFooter() {
+  const { address, hours, footerLinks, phone, phoneHref, footer } = await getSite();
   return (
     <footer className="footer surface-dark footer-v2">
       <div className="shell">
@@ -60,7 +55,7 @@ export default function SiteFooter() {
                 width={1600}
                 height={595}
               />
-              <span>Spaces That Inspire</span>
+              <span>{footer.tagline}</span>
             </div>
             <a className="footer-v2-call footer-v2-call-sm" href={phoneHref}>
               <Phone aria-hidden="true" />
@@ -76,9 +71,7 @@ export default function SiteFooter() {
                 height={48}
                 unoptimized
               />
-              <span>
-                Exclusive Poggenpohl dealer
-              </span>
+              <span>{footer.dealerLine}</span>
             </div>
           </div>
 
@@ -138,8 +131,7 @@ export default function SiteFooter() {
 
         <div className="footer-v2-bar">
           <p>
-            &copy; {new Date().getFullYear()} Atelier Living Group. Exclusive
-            Poggenpohl dealer for Atlanta and Georgia.
+            &copy; {new Date().getFullYear()} {footer.copyright}
           </p>
           <span className="footer-v2-links">
             <Link href="/faq" scroll={false}>FAQ</Link>

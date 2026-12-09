@@ -83,6 +83,16 @@ export function ensureSchema(): Promise<{ categoriesCreated: boolean }> {
         )
       `);
 
+      // Editable site content (settings, homepage, ...): one JSON document per key.
+      await db.run(sql`
+        CREATE TABLE IF NOT EXISTS site_content (
+          key TEXT PRIMARY KEY,
+          value TEXT NOT NULL,
+          updated_at TEXT NOT NULL,
+          updated_by TEXT
+        )
+      `);
+
       return { categoriesCreated: !categoriesExisted };
     })().catch((error) => {
       ready = null;

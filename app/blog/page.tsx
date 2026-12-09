@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { withSeo } from "@/lib/cms/seo";
 import Link from "next/link";
 import { permanentRedirect } from "next/navigation";
 
@@ -36,12 +37,14 @@ const banner = [
 ];
 
 
-export const metadata: Metadata = pageMetadata({
+export async function generateMetadata(): Promise<Metadata> {
+  return withSeo("blog", pageMetadata({
   title: "Kitchen Design Blog | Poggenpohl Atlanta",
   description:
     "Ideas on luxury kitchen design, materials, planning and living well, from the Atelier Living Group team in Atlanta.",
   path: "/blog",
-});
+}));
+}
 
 const ld = [
   breadcrumbLd([

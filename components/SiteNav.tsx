@@ -6,13 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowRight, Menu, Phone, X } from "lucide-react";
 
-import {
-  catalogHref,
-  collectionCards,
-  navLinks,
-  phone,
-  phoneHref,
-} from "@/content/site";
+import { useSite } from "@/components/SiteProvider";
 import { useIsomorphicLayoutEffect } from "@/lib/use-isomorphic-layout-effect";
 
 /**
@@ -35,6 +29,7 @@ import { useIsomorphicLayoutEffect } from "@/lib/use-isomorphic-layout-effect";
  * /contact landed 639px down the page. StartAtTop does the reset instead.
  */
 export default function SiteNav() {
+  const { navLinks, phone, phoneHref, mega } = useSite();
   const pathname = usePathname();
   // The homepage and the product pages (/poggenpohl/[slug]) have a dark
   // full-bleed hero, marked id="top", behind the bar.
@@ -222,117 +217,44 @@ export default function SiteNav() {
         onFocus={() => setMegaOpen(true)}
       >
         <div className="mega-inner">
-          <div className="mega-col">
-            <p className="mega-title">Collections</p>
-            <ul>
-              {collectionCards.map((card) => (
-                <li key={card.href}>
-                  <Link
-                    href={card.href}
-                    scroll={false}
-                    tabIndex={megaOpen ? 0 : -1}
-                    onClick={() => setMegaOpen(false)}
-                  >
-                    {card.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+          {mega.columns.map((col) => (
+            <div className="mega-col" key={col.title}>
+              <p className="mega-title">{col.title}</p>
+              <ul>
+                {col.links.map((link) => (
+                  <li key={link.href + link.label}>
+                    <Link
+                      href={link.href}
+                      scroll={false}
+                      tabIndex={megaOpen ? 0 : -1}
+                      onClick={() => setMegaOpen(false)}
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
 
-          <div className="mega-col">
-            <p className="mega-title">Inspiration</p>
-            <ul>
-              <li>
-                <Link
-                  href="/materials"
-                  scroll={false}
-                  tabIndex={megaOpen ? 0 : -1}
-                  onClick={() => setMegaOpen(false)}
-                >
-                  Colours &amp; Materiality
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          <div className="mega-col">
-            <p className="mega-title">Poggenpohl</p>
-            <ul>
-              <li>
-                <Link
-                  href="/poggenpohl"
-                  scroll={false}
-                  tabIndex={megaOpen ? 0 : -1}
-                  onClick={() => setMegaOpen(false)}
-                >
-                  All collections
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/showroom"
-                  scroll={false}
-                  tabIndex={megaOpen ? 0 : -1}
-                  onClick={() => setMegaOpen(false)}
-                >
-                  Our showroom
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/our-work"
-                  scroll={false}
-                  tabIndex={megaOpen ? 0 : -1}
-                  onClick={() => setMegaOpen(false)}
-                >
-                  Our Work
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          <Link
-            className="mega-card"
-            href={catalogHref}
-            scroll={false}
-            tabIndex={megaOpen ? 0 : -1}
-            onClick={() => setMegaOpen(false)}
-          >
-            <Image
-              src="/products/segmento/segmento-07.jpg"
-              alt=""
-              fill
-              sizes="300px"
-            />
-            <span className="mega-card-copy">
-              <strong>View the Catalogue</strong>
-              <span>
-                More <ArrowRight aria-hidden="true" />
+          {mega.cards.map((card) => (
+            <Link
+              key={card.href + card.title}
+              className="mega-card"
+              href={card.href}
+              scroll={false}
+              tabIndex={megaOpen ? 0 : -1}
+              onClick={() => setMegaOpen(false)}
+            >
+              {card.image ? <Image src={card.image} alt="" fill sizes="300px" /> : null}
+              <span className="mega-card-copy">
+                <strong>{card.title}</strong>
+                <span>
+                  More <ArrowRight aria-hidden="true" />
+                </span>
               </span>
-            </span>
-          </Link>
-
-          <Link
-            className="mega-card"
-            href="/contact?interest=visit#enquiry"
-            scroll={false}
-            tabIndex={megaOpen ? 0 : -1}
-            onClick={() => setMegaOpen(false)}
-          >
-            <Image
-              src="/showroom/system-in-the-room.jpg"
-              alt=""
-              fill
-              sizes="300px"
-            />
-            <span className="mega-card-copy">
-              <strong>Let’s Talk</strong>
-              <span>
-                More <ArrowRight aria-hidden="true" />
-              </span>
-            </span>
-          </Link>
+            </Link>
+          ))}
         </div>
       </div>
 
@@ -349,30 +271,16 @@ export default function SiteNav() {
             </Link>
             {link.href === "/poggenpohl" ? (
               <div className="nav-drawer-sub">
-                {collectionCards.map((card) => (
+                {[...mega.columns.slice(0, 2).flatMap((c) => c.links), ...mega.cards.slice(0, 1).map((c) => ({ label: c.title, href: c.href }))].map((item) => (
                   <Link
-                    key={card.href}
-                    href={card.href}
+                    key={item.href + item.label}
+                    href={item.href}
                     scroll={false}
                     onClick={() => setMenuOpen(false)}
                   >
-                    {card.name}
+                    {item.label}
                   </Link>
                 ))}
-                <Link
-                  href="/materials"
-                  scroll={false}
-                  onClick={() => setMenuOpen(false)}
-                >
-                  Colours &amp; Materiality
-                </Link>
-                <Link
-                  href={catalogHref}
-                  scroll={false}
-                  onClick={() => setMenuOpen(false)}
-                >
-                  Catalogue
-                </Link>
               </div>
             ) : null}
           </Fragment>

@@ -7,6 +7,7 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import type { HomeSlide } from "@/content/cms/home";
 
 type Slide = {
   id: string;
@@ -17,12 +18,6 @@ type Slide = {
   cta: { label: string; href: string };
   alt: string;
   image: string;
-  /**
-   * Which Poggenpohl logo suits the corner of this photograph: "light" is the
-   * white mark for dark images, "dark" the black mark for pale ones. All three
-   * photographs are dark where the logo sits (measured), so all use the light mark.
-   */
-  logo: "light" | "dark";
   /** The first slide carries the logo larger. */
   logoSize: "large" | "regular";
   /** Separate crops so a phone shows the subject, not the middle of a wide frame. */
@@ -30,44 +25,11 @@ type Slide = {
   posMobile: string;
 };
 
-const slides: Slide[] = [
-  {
-    id: "brand",
-    kicker: "Poggenpohl Atlanta",
-    title: "An Extraordinary Kitchen Begins With You",
-    sub: "Bespoke German kitchens at our Buckhead showroom",
-    cta: { label: "Let’s Talk", href: "/contact?interest=visit#enquiry" },
-    alt: "Poggenpohl TAGLIO kitchen with sculpted, faceted fronts",
-    image: "/products/taglio/taglio-09.jpg",
-    logo: "light",
-    logoSize: "large",
-    posDesktop: "50% 50%",
-    posMobile: "42% 50%",
-  },
-  {
-    id: "lifestyle",
-    kicker: "Lifestyle",
-    title: "Designed Around You.",
-    cta: { label: "Discover Our Approach", href: "/about" },
-    alt: "Poggenpohl +VENOVO island with a warm orange tall unit and built-in appliances",
-    image: "/products/venovo/venovo-02.jpg",
-    logo: "light",
-    logoSize: "regular",
-    posDesktop: "50% 60%",
-    posMobile: "38% 50%",
-  },
-  {
-    id: "showroom",
-    kicker: "Showroom experience",
-    title: "Experience Poggenpohl in Atlanta.",
-    cta: { label: "Visit Our Showroom", href: "/showroom" },
-    alt: "Poggenpohl +SEGMENTO kitchen with a dark fluted island under a skylight",
-    image: "/products/segmento/segmento-00.jpg",
-    logo: "light",
-    logoSize: "regular",
-    posDesktop: "50% 50%",
-    posMobile: "46% 50%",
-  },
+/** Where to centre each slide's photo. Slides beyond the first three use the middle. */
+const CROPS: { posDesktop: string; posMobile: string }[] = [
+  { posDesktop: "50% 50%", posMobile: "42% 50%" },
+  { posDesktop: "50% 60%", posMobile: "38% 50%" },
+  { posDesktop: "50% 50%", posMobile: "46% 50%" },
 ];
 
 const INTERVAL = 9000;
@@ -80,7 +42,19 @@ const INTERVAL = 9000;
  * motion get no autoplay and no fade. Inactive slides are hidden from assistive
  * tech and cannot take focus.
  */
-export default function HeroSlider() {
+export default function HeroSlider({ items }: { items: HomeSlide[] }) {
+  const count = items.length;
+  const slides: Slide[] = items.map((item, i) => ({
+    id: `slide-${i}`,
+    kicker: item.kicker,
+    title: item.title,
+    sub: item.sub || undefined,
+    cta: { label: item.ctaLabel, href: item.ctaHref },
+    alt: item.alt,
+    image: item.image,
+    logoSize: i === 0 ? "large" : "regular",
+    ...(CROPS[i] ?? { posDesktop: "50% 50%", posMobile: "50% 50%" }),
+  }));
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [manual, setManual] = useState(false);
@@ -97,16 +71,16 @@ export default function HeroSlider() {
   useEffect(() => {
     if (reduced || paused || manual) return;
     const id = window.setInterval(
-      () => setIndex((i) => (i + 1) % slides.length),
+      () => setIndex((i) => (i + 1) % count),
       INTERVAL,
     );
     return () => window.clearInterval(id);
-  }, [reduced, paused, manual, index]);
+  }, [reduced, paused, manual, index, count]);
 
   const go = useCallback((next: number) => {
     setManual(true);
-    setIndex((next + slides.length) % slides.length);
-  }, []);
+    setIndex((next + count) % count);
+  }, [count]);
 
   return (
     <section
@@ -150,7 +124,7 @@ export default function HeroSlider() {
             <div className="hero-shade" />
             <div className="hero-stage">
               <Image
-                className={`brand-logo hero-poggenpohl ${slide.logo === "light" ? "on-dark" : ""}`}
+                className="brand-logo hero-poggenpohl on-dark"
                 data-size={slide.logoSize}
                 src="/brand/poggenpohl-logo-black.svg"
                 alt="Poggenpohl"

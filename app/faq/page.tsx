@@ -1,38 +1,49 @@
 import type { Metadata } from "next";
+import { withSeo } from "@/lib/cms/seo";
 
 import ConsultationBand from "@/components/ConsultationBand";
 import JsonLd from "@/components/JsonLd";
 import PageBanner from "@/components/PageBanner";
-import { breadcrumbLd, pageMetadata } from "@/lib/seo";
-import { faqLd, faqs } from "@/content/site";
+import { abs, breadcrumbLd, pageMetadata } from "@/lib/seo";
+import { defaults } from "@/content/cms/faq";
+import { getContent } from "@/lib/cms/store";
 
-export const metadata: Metadata = pageMetadata({
+export async function generateMetadata(): Promise<Metadata> {
+  return withSeo("faq", pageMetadata({
   title: "Poggenpohl FAQ | Atlanta",
   description:
     "Answers about Poggenpohl in Atlanta: the showroom, custom German cabinetry, appliance planning, remodeling and the areas we serve.",
   path: "/faq",
-});
+}));
+}
 
-export default function FaqPage() {
+export default async function FaqPage() {
+  const c = await getContent("page.faq", defaults);
+  const faqLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "@id": abs("/#faq"),
+    mainEntity: c.items.map((faq) => ({
+      "@type": "Question",
+      name: faq.question,
+      acceptedAnswer: { "@type": "Answer", text: faq.answer },
+    })),
+  };
   return (
     <>
-      <JsonLd data={[breadcrumbLd([{ name: "Home", path: "/" }, { name: "FAQ", path: "/faq" }]), faqLd]} />
+      <JsonLd data={[breadcrumbLd([{ name: "Home", path: "/" }, { name: c.banner.crumb, path: "/faq" }]), faqLd]} />
       <PageBanner
-        crumb="FAQ"
-        title="Questions, answered plainly."
-        intro="What homeowners, architects and builders ask us most about Poggenpohl, the showroom and the process."
-        tag="Poggenpohl Atlanta"
-        shots={[
-          { src: "/products/taglio/taglio-09.jpg", alt: "Poggenpohl TAGLIO kitchen" },
-          { src: "/products/alvolo/alvolo-11.jpg", alt: "Poggenpohl ALVOLO kitchen" },
-          { src: "/products/segmento/segmento-07.jpg", alt: "Poggenpohl +SEGMENTO kitchen" },
-        ]}
+        crumb={c.banner.crumb}
+        title={c.banner.title}
+        intro={c.banner.intro}
+        tag={c.banner.tag}
+        shots={c.banner.shots}
       />
       <section className="faq-v2 section-pad">
         <div className="shell">
           <div className="faq-v2-list">
-            {faqs.map((faq, i) => (
-              <details key={faq.question} name="faq" open={i === 0}>
+            {c.items.map((faq, i) => (
+              <details key={`${faq.question}-${i}`} name="faq" open={i === 0}>
                 <summary>
                   <span className="faq-v2-no" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
                   <span className="faq-v2-q">{faq.question}</span>

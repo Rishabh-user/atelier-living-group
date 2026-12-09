@@ -21,7 +21,7 @@ import {
   isQualifiedLead,
   leadTypeFor,
 } from "@/content/form-options";
-import { phone, phoneHref } from "@/content/site";
+import { useSite } from "@/components/SiteProvider";
 import { track } from "@/lib/analytics";
 import { ATTRIBUTION_KEYS, readAttribution } from "@/lib/attribution";
 import { cn } from "@/lib/utils";
@@ -116,6 +116,7 @@ export default function InquiryForm({
   /** Show every field at once, with no Continue / Back. Used where a step 1 already happened elsewhere. */
   singleStep?: boolean;
 }) {
+  const { phone, phoneHref } = useSite();
   // Deterministic ids rather than useId(). Each variant appears at most once
   // per page, so these are unique, and stable ids keep the aria-describedby
   // wiring readable in the DOM.

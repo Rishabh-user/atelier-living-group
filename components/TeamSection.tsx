@@ -1,7 +1,8 @@
 import Image from "next/image";
 
 import Reveal from "@/components/Reveal";
-import { team } from "@/content/team";
+
+export type TeamSectionMember = { name: string; title: string; email?: string; photo?: string; bio: string };
 
 const initials = (name: string) =>
   name
@@ -12,23 +13,33 @@ const initials = (name: string) =>
     .toUpperCase();
 
 /** "Our Team" on /about: headshot, title and a short bio for each person. */
-export default function TeamSection() {
+export default function TeamSection({
+  eyebrow,
+  heading,
+  members,
+}: {
+  eyebrow: string;
+  heading: string;
+  members: TeamSectionMember[];
+}) {
   return (
     <section className="team section-pad" id="team" aria-label="Our team">
       <div className="shell">
         <Reveal>
           <div className="section-heading">
-            <p className="eyebrow dark">Our Team</p>
-            <h2>The people you will work with.</h2>
+            <p className="eyebrow dark">{eyebrow}</p>
+            <h2>{heading}</h2>
           </div>
         </Reveal>
         <ul className="team-grid">
-          {team.map((person, i) => (
-            <Reveal as="li" key={person.slug} delay={(i % 2) * 80} className="team-card">
+          {members.map((rawPerson, i) => {
+            const person = { ...rawPerson, bio: rawPerson.bio.split("\n").map((p) => p.trim()).filter(Boolean) };
+            return (
+            <Reveal as="li" key={`${person.name}-${i}`} delay={(i % 2) * 80} className="team-card">
               {person.photo ? (
                 <Image
                   className="team-photo"
-                  src={`/team/${person.photo}`}
+                  src={person.photo}
                   alt={`${person.name}, ${person.title}`}
                   width={800}
                   height={1200}
@@ -65,7 +76,8 @@ export default function TeamSection() {
                 </div>
               ) : null}
             </Reveal>
-          ))}
+            );
+          })}
         </ul>
       </div>
     </section>

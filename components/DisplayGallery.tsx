@@ -5,16 +5,17 @@ import { useRef, useState } from "react";
 import { Camera } from "lucide-react";
 
 import PhotoViewer from "@/components/PhotoViewer";
-import type { ShowroomDisplay } from "@/content/showroom-displays";
+import type { ShowroomContent } from "@/content/cms/showroom";
+
+type ShowroomDisplay = ShowroomContent["displays"]["items"][number];
 
 /** One card per kitchen display. Click a photo to see that display's pictures. */
 export default function DisplayGallery({ displays }: { displays: ShowroomDisplay[] }) {
-  const [openSlug, setOpenSlug] = useState<string | null>(null);
+  const [openSlug, setOpenSlug] = useState<number | null>(null);
   const [index, setIndex] = useState(0);
   const opener = useRef<HTMLElement | null>(null);
 
-  const active = displays.find((d) => d.slug === openSlug) ?? null;
-  const src = (d: ShowroomDisplay, file: string) => `/showroom/displays/${d.slug}/${file}`;
+  const active = openSlug === null ? null : (displays[openSlug] ?? null);
 
   const count = active ? active.photos.length : 0;
   const close = () => {
@@ -30,7 +31,7 @@ export default function DisplayGallery({ displays }: { displays: ShowroomDisplay
         {displays.map((display, i) => {
           const first = display.photos[0];
           return (
-            <li key={display.slug} className="display-card">
+            <li key={`${display.slug}-${i}`} className="display-card">
               {first ? (
                 <button
                   type="button"
@@ -39,14 +40,14 @@ export default function DisplayGallery({ displays }: { displays: ShowroomDisplay
                   onClick={(e) => {
                     opener.current = e.currentTarget;
                     setIndex(0);
-                    setOpenSlug(display.slug);
+                    setOpenSlug(i);
                   }}
                 >
                   <Image
-                    src={src(display, first.file)}
-                    alt={`${display.name} in the Poggenpohl showroom`}
-                    width={first.width}
-                    height={first.height}
+                    src={first.image}
+                    alt={first.alt || `${display.name} in the Poggenpohl showroom`}
+                    width={first.width ?? 1800}
+                    height={first.height ?? 1200}
                     sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 33vw"
                     loading="lazy"
                     unoptimized
@@ -74,10 +75,10 @@ export default function DisplayGallery({ displays }: { displays: ShowroomDisplay
       {active && active.photos.length ? (
         <PhotoViewer
           images={active.photos.map((photo, i) => ({
-            src: src(active, photo.file),
-            alt: `${active.name}, photo ${i + 1}`,
-            width: photo.width,
-            height: photo.height,
+            src: photo.image,
+            alt: photo.alt || `${active.name}, photo ${i + 1}`,
+            width: photo.width ?? 1800,
+            height: photo.height ?? 1200,
           }))}
           index={index}
           title={active.name}

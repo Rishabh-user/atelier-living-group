@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Phone } from "lucide-react";
 
-import { phoneHref } from "@/content/site";
+import { useSite } from "@/components/SiteProvider";
 import { track } from "@/lib/analytics";
 
 /** The consultation form is the first of these ids found on the page. */
@@ -26,6 +26,7 @@ const findForm = () => {
  * and it is not shown in the admin.
  */
 export default function MobileActionBar() {
+  const { phoneHref } = useSite();
   const pathname = usePathname();
   const admin = pathname === "/admin" || pathname.startsWith("/admin/");
   const [formInView, setFormInView] = useState(false);

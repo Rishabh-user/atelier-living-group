@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { withSeo } from "@/lib/cms/seo";
 
 import ConsultationBand from "@/components/ConsultationBand";
 import FilmSection from "@/components/FilmSection";
@@ -7,9 +8,12 @@ import JsonLd from "@/components/JsonLd";
 import PageBanner from "@/components/PageBanner";
 import { galleryItems } from "@/content/gallery";
 import { films } from "@/content/media";
+import { defaults } from "@/content/cms/media";
+import { getContent } from "@/lib/cms/store";
 import { abs, breadcrumbLd, pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = pageMetadata({
+export async function generateMetadata(): Promise<Metadata> {
+  return withSeo("media", pageMetadata({
   title: "Media | Poggenpohl Atlanta",
   description:
     "Spaces designed with Atelier Living Group, and Poggenpohl kitchen photography from the six collections and reference projects around the world.",
@@ -18,7 +22,8 @@ export const metadata: Metadata = pageMetadata({
   imageWidth: 1920,
   imageHeight: 1080,
   imageAlt: "Poggenpohl TAGLIO kitchen with faceted fronts",
-});
+}));
+}
 
 const ld = [
   breadcrumbLd([
@@ -35,26 +40,23 @@ const ld = [
   },
 ];
 
-export default function MediaPage() {
+export default async function MediaPage() {
+  const c = await getContent("page.media", defaults);
   return (
     <>
       <JsonLd data={ld} />
 
       <PageBanner
-        crumb="Media"
-        title="Spaces shaped by architecture, materials and the people who live in them."
-        intro="A collection of thoughtfully designed spaces, each shaped by its architecture, materials, and the people who call it home."
-        tag="Atlanta + Georgia"
-        shots={[
-          { src: "/products/taglio/taglio-09.jpg", alt: "Poggenpohl TAGLIO kitchen with faceted fronts" },
-          { src: "/gallery/leidschendam-2.jpg", alt: "Poggenpohl kitchen with walnut-veneer tall units and a stone island" },
-          { src: "/gallery/munich-3.jpg", alt: "Poggenpohl dark kitchen with a central island and ring pendants" },
-        ]}
+        crumb={c.banner.crumb}
+        title={c.banner.title}
+        intro={c.banner.intro}
+        tag={c.banner.tag}
+        shots={c.banner.shots}
       />
 
       <FilmSection
         id="films"
-        title="Poggenpohl on film."
+        title={c.films.title}
         films={films}
         lead
         tone="dark"
@@ -63,13 +65,9 @@ export default function MediaPage() {
       <section className="section-pad gallery-section" id="inspiration">
         <div className="shell">
           <div className="section-heading">
-            <p className="eyebrow dark">Inspiration</p>
-            <h2>Poggenpohl photography.</h2>
-            <p>
-              The Poggenpohl collections and reference kitchens from around
-              the world. These are manufacturer images, not Atelier Living
-              Group projects.
-            </p>
+            <p className="eyebrow dark">{c.gallery.eyebrow}</p>
+            <h2>{c.gallery.heading}</h2>
+            <p>{c.gallery.text}</p>
           </div>
           <GalleryGrid items={galleryItems} />
         </div>

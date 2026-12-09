@@ -1,5 +1,6 @@
 import Image from "next/image";
 import type { Metadata } from "next";
+import { withSeo } from "@/lib/cms/seo";
 import { ArrowRight, Check } from "lucide-react";
 
 import ConsultationBand from "@/components/ConsultationBand";
@@ -8,16 +9,13 @@ import PageBanner from "@/components/PageBanner";
 import Reveal from "@/components/Reveal";
 import { Button } from "@/components/ui/button";
 import { abs, breadcrumbLd, pageMetadata } from "@/lib/seo";
-import {
-  phone,
-  phoneHref,
-  seoServices,
-  serviceAreas,
-  services,
-  servicesBanner,
-} from "@/content/site";
+import { serviceAreas } from "@/content/site";
+import { getSite } from "@/lib/cms/site";
+import { getContent } from "@/lib/cms/store";
+import { defaults, type ServicesContent } from "@/content/cms/services";
 
-export const metadata: Metadata = pageMetadata({
+export async function generateMetadata(): Promise<Metadata> {
+  return withSeo("services", pageMetadata({
   title: "Luxury Kitchen Services in Atlanta",
   description:
     "Custom cabinetry, German-made Poggenpohl cabinets, kitchen remodeling, luxury kitchens and appliance planning for Atlanta and Georgia.",
@@ -27,13 +25,14 @@ export const metadata: Metadata = pageMetadata({
   imageHeight: 933,
   imageAlt:
     "Poggenpohl kitchen with a long dark island seen through floor-to-ceiling glass",
-});
+}));
+}
 
 /**
  * One Service node per discipline, each tied back to the business so Google
  * reads them as offerings of this dealer rather than free-floating pages.
  */
-const servicesLd = [
+const buildServicesLd = (disciplines: ServicesContent["disciplines"]) => [
   breadcrumbLd([
     { name: "Home", path: "/" },
     { name: "Services", path: "/services" },
@@ -42,7 +41,7 @@ const servicesLd = [
     "@context": "https://schema.org",
     "@type": "ItemList",
     name: "Luxury kitchen services in Atlanta",
-    itemListElement: seoServices.map((service, i) => ({
+    itemListElement: disciplines.map((service, i) => ({
       "@type": "ListItem",
       position: i + 1,
       item: {
@@ -62,21 +61,22 @@ const servicesLd = [
   },
 ];
 
-export default function ServicesPage() {
+export default async function ServicesPage() {
+  const [{ phone, phoneHref }, c] = await Promise.all([getSite(), getContent("page.services", defaults)]);
   return (
     <>
-      <JsonLd data={servicesLd} />
+      <JsonLd data={buildServicesLd(c.disciplines)} />
 
       <PageBanner
         crumb="Services"
-        title="Kitchen architecture, planned end to end."
-        intro="Five connected disciplines. Most projects draw on all of them, coordinated by one studio so the finished space reads as a single idea rather than a set of separate decisions."
-        tag="Materials, cabinetry, appliances — planned together"
-        shots={servicesBanner}
+        title={c.banner.title}
+        intro={c.banner.intro}
+        tag={c.banner.tag}
+        shots={c.banner.photos}
         actions={
           <>
             <Button asChild variant="default" size="wide">
-              <a href="#disciplines">See the five</a>
+              <a href="#disciplines">{c.banner.primaryButtonLabel}</a>
             </Button>
             <Button asChild variant="outline" size="wide">
               <a href={phoneHref}>Call {phone}</a>
@@ -89,9 +89,9 @@ export default function ServicesPage() {
       <section className="service-nav-band" aria-label="Services index">
         <div className="shell">
           <Reveal>
-            <p className="eyebrow dark">Five disciplines</p>
+            <p className="eyebrow dark">{c.jumpList.eyebrow}</p>
             <ol className="service-jumplist">
-              {seoServices.map((service, i) => (
+              {c.disciplines.map((service, i) => (
                 <li key={service.slug}>
                   <a href={`#${service.slug}`}>
                     <span aria-hidden="true">
@@ -109,7 +109,7 @@ export default function ServicesPage() {
       <section className="section-pad" id="disciplines">
         <div className="shell">
           <ol className="service-index">
-            {seoServices.map((service, i) => (
+            {c.disciplines.map((service, i) => (
               <Reveal
                 as="li"
                 className="service-row"
@@ -136,8 +136,8 @@ export default function ServicesPage() {
                   <h2>{service.heading}</h2>
                   <p className="service-row-lede">{service.copy}</p>
                   <ul className="tick-list">
-                    {service.points.map((point) => (
-                      <li key={point}>
+                    {service.points.map(({ text: point }, pi) => (
+                      <li key={pi}>
                         <ArrowRight aria-hidden="true" />
                         {point}
                       </li>
@@ -157,17 +157,12 @@ export default function ServicesPage() {
       <section className="capabilities-v2 section-pad" aria-label="Capabilities">
         <div className="shell capabilities-v2-grid">
           <div className="capabilities-v2-copy">
-            <p className="eyebrow dark">Capabilities</p>
-            <h2>What a project with Atelier Living Group includes.</h2>
-            <p>
-              We work with homeowners, architects, interior designers, builders
-              and developers across {serviceAreas.slice(0, 6).join(", ")} and
-              the wider Georgia market, from first concept through final
-              installation.
-            </p>
+            <p className="eyebrow dark">{c.capabilities.eyebrow}</p>
+            <h2>{c.capabilities.heading}</h2>
+            <p>{c.capabilities.text}</p>
             <div className="capabilities-v2-actions">
               <Button asChild variant="default" size="wide">
-                <a href="#consultation">Start a project</a>
+                <a href="#consultation">{c.capabilities.buttonLabel}</a>
               </Button>
               <Button asChild variant="outline" size="wide">
                 <a href={phoneHref}>Call {phone}</a>
@@ -175,8 +170,8 @@ export default function ServicesPage() {
             </div>
           </div>
           <ul className="capabilities-v2-list">
-            {services.map((service) => (
-              <li key={service}>
+            {c.capabilities.items.map(({ text: service }, si) => (
+              <li key={si}>
                 <Check aria-hidden="true" />
                 {service}
               </li>
@@ -186,9 +181,9 @@ export default function ServicesPage() {
       </section>
 
       <ConsultationBand
-        eyebrow="Start a project"
-        title="Tell us what you are planning."
-        copy="Share the residence, the architecture and the timeline. We will suggest which of these disciplines your project actually needs."
+        eyebrow={c.consultation.eyebrow}
+        title={c.consultation.title}
+        copy={c.consultation.copy}
       />
     </>
   );

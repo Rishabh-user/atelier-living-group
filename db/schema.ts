@@ -99,3 +99,12 @@ export const media = sqliteTable("media", {
   data: text("data").notNull(),
   createdAt: text("created_at").notNull(),
 });
+
+
+/** Editable website content, one JSON document per key (for example "settings" or "page.home"). */
+export const siteContent = sqliteTable("site_content", {
+  key: text("key").primaryKey(),
+  value: text("value").notNull(),
+  updatedAt: text("updated_at").notNull(),
+  updatedBy: text("updated_by"),
+});

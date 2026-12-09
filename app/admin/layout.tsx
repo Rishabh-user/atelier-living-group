@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { logout } from "@/app/admin/actions";
+import AdminNav from "@/components/admin/AdminNav";
 import { isAdmin } from "@/lib/admin-auth";
 
 // Never index or cache the dashboard.
@@ -16,10 +17,10 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const signedIn = await isAdmin();
 
   return (
-    <div className="adm">
+    <div className={signedIn ? "adm adm-shell" : "adm"}>
       {signedIn ? (
-        <header className="adm-bar">
-          <Link className="adm-brand" href="/admin" aria-label="Atelier Living Group admin">
+        <aside className="adm-side">
+          <Link className="adm-brand" href="/admin/homepage" aria-label="Atelier Living Group admin">
             <Image
               src="/brand/atelier-logo-on-light.png"
               alt="Atelier Living Group"
@@ -29,23 +30,22 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             />
             <span>Admin</span>
           </Link>
-          <nav aria-label="Admin">
-            <Link href="/admin">Posts</Link>
-            <Link href="/admin/new">New post</Link>
-            <Link href="/admin/categories">Categories</Link>
-            <Link href="/admin/users">Logins</Link>
-            <Link href="/blog" target="_blank">
-              View blog ↗
+          <AdminNav />
+          <div className="adm-side-foot">
+            <Link href="/" target="_blank">
+              View site ↗
             </Link>
-          </nav>
-          <form action={logout}>
-            <button type="submit" className="adm-row-btn">
-              Sign out
-            </button>
-          </form>
-        </header>
+            <form action={logout}>
+              <button type="submit" className="adm-row-btn">
+                Sign out
+              </button>
+            </form>
+          </div>
+        </aside>
       ) : null}
-      <div className="adm-wrap">{children}</div>
+      <div className="adm-main">
+        <div className="adm-wrap">{children}</div>
+      </div>
     </div>
   );
 }

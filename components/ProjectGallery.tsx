@@ -5,7 +5,7 @@ import { useCallback, useRef, useState } from "react";
 
 import PhotoViewer from "@/components/PhotoViewer";
 import Reveal from "@/components/Reveal";
-import type { ShowroomProject } from "@/content/showroom-projects";
+import type { WorkProject } from "@/content/cms/our-work";
 
 /** Turns a web address in a credit (www.example.com, example.com) into a link. */
 function credit(text: string) {
@@ -31,15 +31,15 @@ export default function ProjectGallery({
   project,
   index,
 }: {
-  project: ShowroomProject;
+  project: WorkProject;
   index?: number;
 }) {
-  const { images } = project;
+  const images = project.photos;
   const [open, setOpen] = useState<number | null>(null);
   const opener = useRef<HTMLElement | null>(null);
 
-  const src = (file: string) => `/showroom/projects/${project.slug}/${file}`;
   const alt = (i: number) =>
+    images[i]?.alt ||
     `${project.title}: Poggenpohl kitchen, ${i === 0 ? "main view" : `view ${i + 1}`}`;
 
   const show = (i: number, el: HTMLElement) => {
@@ -59,7 +59,7 @@ export default function ProjectGallery({
   const [lead, ...rest] = images;
 
   return (
-    <article className="project" id={project.slug}>
+    <article className="project" id={project.slug || undefined}>
       <Reveal className="project-intro">
         {index === undefined ? null : (
           <span className="project-num" aria-hidden="true">
@@ -98,10 +98,10 @@ export default function ProjectGallery({
           >
             <Image
               className="project-lead"
-              src={src(lead.file)}
+              src={lead.image}
               alt={alt(0)}
-              width={lead.width}
-              height={lead.height}
+              width={lead.width ?? 1800}
+              height={lead.height ?? 1200}
               sizes="(max-width: 900px) 100vw, 1100px"
               unoptimized
             />
@@ -109,7 +109,7 @@ export default function ProjectGallery({
         ) : null}
         <ul className="project-grid" data-count={rest.length}>
           {rest.map((image, i) => (
-            <li key={image.file}>
+            <li key={`${image.image}-${i}`}>
               <button
                 type="button"
                 className="project-zoom"
@@ -117,10 +117,10 @@ export default function ProjectGallery({
                 onClick={(e) => show(i + 1, e.currentTarget)}
               >
                 <Image
-                  src={src(image.file)}
+                  src={image.image}
                   alt={alt(i + 1)}
-                  width={image.width}
-                  height={image.height}
+                  width={image.width ?? 1800}
+                  height={image.height ?? 1200}
                   sizes="(max-width: 700px) 100vw, 33vw"
                   loading="lazy"
                   unoptimized
@@ -134,10 +134,10 @@ export default function ProjectGallery({
       {open !== null ? (
         <PhotoViewer
           images={images.map((image, i) => ({
-            src: src(image.file),
+            src: image.image,
             alt: alt(i),
-            width: image.width,
-            height: image.height,
+            width: image.width ?? 1800,
+            height: image.height ?? 1200,
           }))}
           index={open}
           title={project.title}

@@ -7,6 +7,8 @@ import GoogleTagManager from "@/components/GoogleTagManager";
 import MobileActionBar from "@/components/MobileActionBar";
 import TrackingEvents from "@/components/TrackingEvents";
 import { GTM_ID } from "@/lib/analytics";
+import { SiteProvider } from "@/components/SiteProvider";
+import { getSite } from "@/lib/cms/site";
 import SiteChrome from "@/components/SiteChrome";
 import SiteFooter from "@/components/SiteFooter";
 import SiteNav from "@/components/SiteNav";
@@ -107,9 +109,10 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const site = await getSite();
   return (
     // Font variables go on <html>, not <body>: globals.css composes --serif
     // and --sans on :root, and a var() there cannot see a custom property
@@ -139,10 +142,12 @@ export default function RootLayout({
         </a>
         <StartAtTop />
         <AttributionCapture />
-        <SiteChrome nav={<SiteNav />} footer={<SiteFooter />}>
-          {children}
-        </SiteChrome>
-        <MobileActionBar />
+        <SiteProvider site={site}>
+          <SiteChrome nav={<SiteNav />} footer={<SiteFooter />}>
+            {children}
+          </SiteChrome>
+          <MobileActionBar />
+        </SiteProvider>
       </body>
     </html>
   );

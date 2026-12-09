@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
+import { withSeo } from "@/lib/cms/seo";
 import ProjectGallery from "@/components/ProjectGallery";
 import ConsultationBand from "@/components/ConsultationBand";
 import JsonLd from "@/components/JsonLd";
 import PageBanner from "@/components/PageBanner";
 import { Button } from "@/components/ui/button";
-import { showroomProject, showroomProjects } from "@/content/showroom-projects";
+import { getContent } from "@/lib/cms/store";
+import { defaults } from "@/content/cms/our-work";
 import { abs, breadcrumbLd, pageMetadata } from "@/lib/seo";
-import { phone, phoneHref } from "@/content/site";
+import { getSite } from "@/lib/cms/site";
 
-export const metadata: Metadata = pageMetadata({
+export async function generateMetadata(): Promise<Metadata> {
+  return withSeo("our-work", pageMetadata({
   title: "Our Work | Poggenpohl Kitchens in Atlanta",
   description:
     "Recent Poggenpohl kitchens from Atelier Living Group in Atlanta and beyond: photography and a short note on each project.",
@@ -18,45 +21,43 @@ export const metadata: Metadata = pageMetadata({
   imageHeight: 1200,
   imageAlt:
     "A contemporary courtyard house with a pool and a walnut-toned Poggenpohl kitchen",
-});
+}));
+}
 
-const workLd = [
-  breadcrumbLd([
-    { name: "Home", path: "/" },
-    { name: "Our Work", path: "/our-work" },
-  ]),
-  {
-    "@context": "https://schema.org",
-    "@type": "CollectionPage",
-    "@id": abs("/our-work"),
-    name: "Our Work | Poggenpohl Kitchens in Atlanta",
-    url: abs("/our-work"),
-      primaryImageOfPage: abs("/showroom/projects/rilman/2.jpg"),
-  },
-];
-
-export default function OurWorkPage() {
+export default async function OurWorkPage() {
+  const { phone, phoneHref } = await getSite();
+  const c = await getContent("page.our-work", defaults);
+  const workLd = [
+    breadcrumbLd([
+      { name: "Home", path: "/" },
+      { name: "Our Work", path: "/our-work" },
+    ]),
+    {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      "@id": abs("/our-work"),
+      name: "Our Work | Poggenpohl Kitchens in Atlanta",
+      url: abs("/our-work"),
+      ...(c.banner.shots[0] ? { primaryImageOfPage: abs(c.banner.shots[0].src) } : {}),
+    },
+  ];
   return (
     <>
       <JsonLd data={workLd} />
 
       <PageBanner
         crumb="Our Work"
-        title="Portfolio"
-        intro="A selection of recent Poggenpohl kitchens, each with a short note on the space and the way it was planned."
-        tag="Atlanta + the Southeast"
-        shots={[
-          { src: "/showroom/projects/rilman/2.jpg", alt: "A contemporary courtyard house with a pool and a walnut-toned Poggenpohl kitchen" },
-          { src: "/showroom/projects/w-conway/1.jpg", alt: "A dark textured Poggenpohl kitchen with a bright white island" },
-          { src: "/showroom/projects/granny-white-pike/1.jpg", alt: "A bright white Poggenpohl kitchen with a timber-topped breakfast bar" },
-        ]}
+        title={c.banner.title}
+        intro={c.banner.intro}
+        tag={c.banner.tag}
+        shots={c.banner.shots}
         actions={
           <>
             <Button asChild variant="default" size="wide">
-              <a href="/showroom">Visit the showroom</a>
+              <a href={c.banner.primaryHref}>{c.banner.primaryLabel}</a>
             </Button>
             <Button asChild variant="outline" size="wide">
-              <a href={phoneHref}>Call {phone}</a>
+              <a href={phoneHref}>{c.banner.callLabel} {phone}</a>
             </Button>
           </>
         }
@@ -65,9 +66,8 @@ export default function OurWorkPage() {
       <section className="projects section-pad" id="projects" aria-label="Projects">
         <div className="shell">
           <div className="projects-list">
-            <ProjectGallery project={showroomProject} index={0} />
-            {showroomProjects.map((project, i) => (
-              <ProjectGallery key={project.slug} project={project} index={i + 1} />
+            {c.projects.map((project, i) => (
+              <ProjectGallery key={`${project.slug}-${i}`} project={project} index={i} />
             ))}
           </div>
         </div>

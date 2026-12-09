@@ -2,6 +2,8 @@ import { privacyPublished } from "@/content/privacy";
 import type { MetadataRoute } from "next";
 
 import { siteUrl } from "@/content/site";
+import { CUSTOM_PREFIX, type CustomPage } from "@/content/cms/custom-page";
+import { listContent } from "@/lib/cms/store";
 import { categoryHref, listCategoriesSafe, listPublished } from "@/lib/blog";
 
 /**
@@ -37,6 +39,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const lastModified = new Date();
   const posts = await listPublished({ limit: 500 });
   const categoryList = await listCategoriesSafe();
+  const custom = (await listContent(CUSTOM_PREFIX).catch(() => []))
+    .filter((r) => (r.value as CustomPage).published && !(r.value as CustomPage).noindex)
+    .map((r) => ({
+      url: `${siteUrl}/${r.key.slice(CUSTOM_PREFIX.length)}`,
+      lastModified: new Date(r.updatedAt),
+      changeFrequency: "monthly" as const,
+      priority: 0.5,
+    }));
 
   const pages = routes.map(({ path, priority }) => ({
     url: `${siteUrl}${path}`,
@@ -59,5 +69,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.6,
   }));
 
-  return [...pages, ...categories, ...articles];
+  return [...pages, ...custom, ...categories, ...articles];
 }

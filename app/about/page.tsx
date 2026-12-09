@@ -1,29 +1,36 @@
 import Image from "next/image";
 import type { Metadata } from "next";
+import { withSeo } from "@/lib/cms/seo";
 
 import ConsultationBand from "@/components/ConsultationBand";
 import JsonLd from "@/components/JsonLd";
 import TeamSection from "@/components/TeamSection";
-import { teamPhoto } from "@/content/team";
 import Reveal from "@/components/Reveal";
 import { Button } from "@/components/ui/button";
-import { journey, phone, phoneHref } from "@/content/site";
+import { defaults } from "@/content/cms/about";
+import { getContent } from "@/lib/cms/store";
+import { getSite } from "@/lib/cms/site";
 import { abs, breadcrumbLd, pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 
-export const metadata: Metadata = pageMetadata({
+export async function generateMetadata(): Promise<Metadata> {
+  return withSeo("about", pageMetadata({
   title: "About Us | Poggenpohl Atlanta",
   description:
     "The Atlanta design team behind the Poggenpohl showroom in Buckhead: personalized design, service and expertise for luxury German kitchens.",
   path: "/about",
-});
+}));
+}
+
+const paragraphs = (text: string) => text.split("\n").map((p) => p.trim()).filter(Boolean);
 
 const ld = breadcrumbLd([
   { name: "Home", path: "/" },
   { name: "About", path: "/about" },
 ]);
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const [{ phone, phoneHref }, c] = await Promise.all([getSite(), getContent("page.about", defaults)]);
   return (
     <>
       <JsonLd data={[ld, { "@context": "https://schema.org", "@type": "AboutPage", "@id": abs("/about"), url: abs("/about"), about: { "@id": abs("/#business") } }]} />
@@ -35,51 +42,40 @@ export default function AboutPage() {
             <span aria-hidden="true">/</span>
             <span aria-current="page">About</span>
           </nav>
-          <h1>The Atlanta team behind the Poggenpohl experience.</h1>
-          <p>
-            Atelier Living Group brings German kitchen architecture to Atlanta and Georgia
-            through personalised design, service and expertise, from the first conversation
-            to the final installation.
-          </p>
+          <h1>{c.hero.heading}</h1>
+          <p>{c.hero.intro}</p>
           <div className="about-hero-actions">
             <Button asChild variant="default" size="wide">
-              <Link href="/contact#enquiry" scroll={false}>Let’s Talk</Link>
+              <Link href={c.hero.primaryHref} scroll={false}>{c.hero.primaryLabel}</Link>
             </Button>
             <Button asChild variant="outline" size="wide">
-              <a href={phoneHref}>Call {phone}</a>
+              <a href={phoneHref}>{c.hero.phoneLabel} {phone}</a>
             </Button>
           </div>
         </div>
         <figure className="about-hero-photo">
           <Image
-            src={`/team/${teamPhoto.file}`}
-            alt={teamPhoto.alt}
-            width={teamPhoto.width}
-            height={teamPhoto.height}
+            src={c.hero.photo}
+            alt={c.hero.photoAlt}
+            width={1400}
+            height={1665}
             sizes="(max-width: 900px) 100vw, 56vw"
             priority
           />
-          <figcaption>The Atelier Living Group team at the Terminus 100 showroom, Buckhead.</figcaption>
+          <figcaption>{c.hero.caption}</figcaption>
         </figure>
       </header>
 
       <section className="section-pad">
         <div className="shell about-story">
           <Reveal>
-            <p className="eyebrow dark">Our approach</p>
-            <h2>Not a purchase. A remarkable living environment.</h2>
+            <p className="eyebrow dark">{c.approach.eyebrow}</p>
+            <h2>{c.approach.heading}</h2>
           </Reveal>
           <Reveal delay={120}>
-            <p>
-              Atelier Living Group is the exclusive Poggenpohl dealer for
-              Atlanta and Georgia. We work between architecture, interiors and
-              the rituals of home, so that a kitchen is planned as part of how
-              you live, not as a run of cabinetry.
-            </p>
-            <p>
-              The experience is intentionally private: fewer, better choices,
-              exact planning, tactile materials and German production quality.
-            </p>
+            {paragraphs(c.approach.paragraphs).map((text) => (
+              <p key={text}>{text}</p>
+            ))}
           </Reveal>
         </div>
       </section>
@@ -87,10 +83,10 @@ export default function AboutPage() {
       <section className="section-pad about-steps">
         <div className="shell">
           <ol className="about-steps-list">
-            {journey.map((step) => (
+            {c.steps.map((step) => (
               <Reveal as="li" key={step.label}>
                 <div className="img-fx about-step-media">
-                  <Image src={step.image} alt={step.imageAlt} width={1000} height={1000} sizes="(max-width: 860px) 100vw, 33vw" />
+                  <Image src={step.image} alt={step.alt} width={1000} height={1000} sizes="(max-width: 860px) 100vw, 33vw" />
                 </div>
                 <p className="step-label">{step.label}</p>
                 <h3>{step.title}</h3>
@@ -101,7 +97,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <TeamSection />
+      <TeamSection eyebrow={c.team.eyebrow} heading={c.team.heading} members={c.team.members} />
 
       <ConsultationBand />
     </>

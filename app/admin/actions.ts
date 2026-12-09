@@ -33,6 +33,12 @@ import {
   slugify,
 } from "@/lib/blog";
 
+import { resetContent, saveContent } from "@/lib/cms/store";
+import { CONTENT_KEYS, isCustomKey } from "@/lib/cms/keys";
+import { CUSTOM_PREFIX, RESERVED_SLUGS, customKey, customPageDefaults, slugify as pageSlug } from "@/content/cms/custom-page";
+import { getSaved } from "@/lib/cms/store";
+import { deleteMedia } from "@/lib/media";
+
 export type FormState = { error?: string; email?: string };
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -279,4 +285,84 @@ export async function deleteUserAction(_: FormState, formData: FormData): Promis
   if (!result.ok) return { error: result.error };
   revalidatePath("/admin/users");
   redirect("/admin/users?saved=deleted");
+}
+
+export async function saveContentAction(key: string, json: string): Promise<{ error?: string }> {
+  await requireAdmin();
+  if (!CONTENT_KEYS.includes(key) && !(isCustomKey(key) && (await getSaved(key)))) return { error: "Unknown page." };
+  if (json.length > 200_000) return { error: "That is too much content to save." };
+  let value: unknown;
+  try {
+    value = JSON.parse(json);
+  } catch {
+    return { error: "The content could not be read." };
+  }
+  try {
+    await saveContent(key, value);
+  } catch (error) {
+    console.error("admin: content save failed", error);
+    return { error: "Could not save. Check the database connection." };
+  }
+  revalidatePath("/", "layout");
+  return {};
+}
+
+export async function resetContentAction(key: string): Promise<{ error?: string }> {
+  await requireAdmin();
+  if (key.startsWith(CUSTOM_PREFIX)) return { error: "Use Delete page to remove a page you created." };
+  if (!CONTENT_KEYS.includes(key)) return { error: "Unknown page." };
+  try {
+    await resetContent(key);
+  } catch (error) {
+    console.error("admin: content reset failed", error);
+    return { error: "Could not reset." };
+  }
+  revalidatePath("/", "layout");
+  return {};
+}
+
+export async function deleteMediaAction(_: FormState, formData: FormData): Promise<FormState> {
+  await requireAdmin();
+  const id = Number(formData.get("id"));
+  if (!Number.isInteger(id) || id < 1) return {};
+  try {
+    await deleteMedia(id);
+  } catch (error) {
+    console.error("admin: media delete failed", error);
+    return { error: "Could not delete the photo." };
+  }
+  revalidatePath("/admin/media");
+  redirect("/admin/media?saved=deleted");
+}
+
+export async function createPageAction(_: FormState, formData: FormData): Promise<FormState> {
+  await requireAdmin();
+  const title = String(formData.get("title") ?? "").trim().slice(0, 120);
+  if (title.length < 2) return { error: "Give the page a title." };
+  const slug = pageSlug(String(formData.get("slug") ?? "") || title);
+  if (!slug) return { error: "The address can only use letters, numbers and dashes." };
+  if (RESERVED_SLUGS.has(slug)) return { error: `"/${slug}" is already used by the website. Choose a different address.` };
+  try {
+    if (await getSaved(customKey(slug))) return { error: `A page at "/${slug}" already exists.` };
+    await saveContent(customKey(slug), customPageDefaults(title));
+  } catch (error) {
+    console.error("admin: page create failed", error);
+    return { error: "Could not create the page. Check the database connection." };
+  }
+  revalidatePath("/", "layout");
+  redirect(`/admin/pages/${slug}?created=1`);
+}
+
+export async function deleteCustomPageAction(_: FormState, formData: FormData): Promise<FormState> {
+  await requireAdmin();
+  const key = String(formData.get("key") ?? "");
+  if (!isCustomKey(key)) return {};
+  try {
+    await resetContent(key);
+  } catch (error) {
+    console.error("admin: page delete failed", error);
+    return { error: "Could not delete the page." };
+  }
+  revalidatePath("/", "layout");
+  redirect("/admin/pages?deleted=1");
 }

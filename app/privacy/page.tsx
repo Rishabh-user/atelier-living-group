@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
+import { withSeo } from "@/lib/cms/seo";
 
 import JsonLd from "@/components/JsonLd";
-import { phone, phoneHref } from "@/content/site";
+import { getSite } from "@/lib/cms/site";
 import { privacy, privacyPublished } from "@/content/privacy";
+import Markdown from "@/components/Markdown";
+import { defaults } from "@/content/cms/privacy";
+import { getContent } from "@/lib/cms/store";
 import { breadcrumbLd, pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export async function generateMetadata(): Promise<Metadata> {
+  return withSeo("privacy", {
   ...pageMetadata({
     title: "Privacy Policy",
     description:
@@ -14,9 +19,11 @@ export const metadata: Metadata = {
   }),
   // Kept out of search results until the approved policy text is in place.
   ...(privacyPublished ? {} : { robots: { index: false, follow: true } }),
-};
+});
+}
 
-export default function PrivacyPage() {
+export default async function PrivacyPage() {
+  const [{ phone, phoneHref }, c] = await Promise.all([getSite(), getContent("page.privacy", defaults)]);
   return (
     <>
       <JsonLd
@@ -27,11 +34,13 @@ export default function PrivacyPage() {
       />
       <section className="privacy section-pad">
         <div className="shell privacy-shell">
-          <p className="eyebrow dark">Legal</p>
-          <h1>{privacy.title}</h1>
-          {privacy.updated ? <p className="privacy-updated">{privacy.updated}</p> : null}
+          <p className="eyebrow dark">{c.eyebrow}</p>
+          <h1>{c.title}</h1>
+          {c.updated ? <p className="privacy-updated">{c.updated}</p> : null}
 
-          {privacyPublished ? (
+          {c.body.trim() ? (
+            <Markdown>{c.body}</Markdown>
+          ) : privacyPublished ? (
             privacy.sections.map((section) => (
               <section key={section.heading}>
                 <h2>{section.heading}</h2>
@@ -42,8 +51,7 @@ export default function PrivacyPage() {
             ))
           ) : (
             <p>
-              Our full Privacy Policy is being finalised. For any question about
-              how we handle your information, call us on{" "}
+              {c.holdingText}{" "}
               <a href={phoneHref}>{phone}</a>.
             </p>
           )}
