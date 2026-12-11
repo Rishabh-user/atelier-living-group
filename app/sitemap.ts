@@ -27,6 +27,8 @@ const routes: { path: string; priority: number }[] = [
   { path: "/service-areas", priority: 0.6 },
   { path: "/showroom", priority: 0.9 },
   { path: "/our-work", priority: 0.9 },
+  { path: "/our-work/kitchens", priority: 0.9 },
+  { path: "/our-work/other-rooms", priority: 0.8 },
   { path: "/materials", priority: 0.8 },
   { path: "/catalogue", priority: 0.7 },
   { path: "/blog", priority: 0.7 },

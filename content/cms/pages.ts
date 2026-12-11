@@ -95,11 +95,37 @@ export const pages: PageEntry[] = [
     path: "/our-work",
     content: true,
     seo: {
-      title: "Our Work | Poggenpohl Kitchens in Atlanta",
+      title: "Our Work | Poggenpohl in Atlanta",
+      description:
+        "Poggenpohl kitchens and other rooms from Atelier Living Group in Atlanta and beyond: photography and a short note on each project.",
+      image: "/showroom/projects/rilman/2.jpg",
+      imageAlt: "A contemporary courtyard house with a pool and a walnut-toned Poggenpohl kitchen",
+    },
+  },
+  {
+    slug: "our-work-kitchens",
+    label: "Our Work: Kitchens",
+    path: "/our-work/kitchens",
+    content: true,
+    seo: {
+      title: "Kitchens | Our Work | Poggenpohl Atlanta",
       description:
         "Recent Poggenpohl kitchens from Atelier Living Group in Atlanta and beyond: photography and a short note on each project.",
       image: "/showroom/projects/rilman/2.jpg",
       imageAlt: "A contemporary courtyard house with a pool and a walnut-toned Poggenpohl kitchen",
+    },
+  },
+  {
+    slug: "our-work-other-rooms",
+    label: "Our Work: Other Rooms",
+    path: "/our-work/other-rooms",
+    content: true,
+    seo: {
+      title: "Other Rooms | Our Work | Poggenpohl Atlanta",
+      description:
+        "Poggenpohl cabinetry beyond the kitchen: bathrooms, bars and wine rooms, built-ins, pantries and offices from Atelier Living Group in Atlanta.",
+      image: "/showroom/other-rooms/bathrooms-02.jpg",
+      imageAlt: "A freestanding bath beside a floating white vanity under tall windows",
     },
   },
   {

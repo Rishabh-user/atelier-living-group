@@ -5,7 +5,7 @@ import { useCallback, useRef, useState } from "react";
 
 import PhotoViewer from "@/components/PhotoViewer";
 import Reveal from "@/components/Reveal";
-import type { WorkProject } from "@/content/cms/our-work";
+import type { WorkProject } from "@/content/cms/our-work-kitchens";
 
 /** Turns a web address in a credit (www.example.com, example.com) into a link. */
 function credit(text: string) {

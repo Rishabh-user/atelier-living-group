@@ -10,6 +10,8 @@ import * as materials from "@/content/cms/materials";
 import * as catalogue from "@/content/cms/catalogue";
 import * as showroom from "@/content/cms/showroom";
 import * as ourWork from "@/content/cms/our-work";
+import * as ourWorkKitchens from "@/content/cms/our-work-kitchens";
+import * as ourWorkRooms from "@/content/cms/our-work-other-rooms";
 import * as contact from "@/content/cms/contact";
 import * as media from "@/content/cms/media";
 import * as privacy from "@/content/cms/privacy";
@@ -27,6 +29,8 @@ export const pageContent: Record<string, { defaults: unknown; schema: Schema }> 
   catalogue: { defaults: catalogue.defaults, schema: catalogue.schema },
   showroom: { defaults: showroom.defaults, schema: showroom.schema },
   "our-work": { defaults: ourWork.defaults, schema: ourWork.schema },
+  "our-work-kitchens": { defaults: ourWorkKitchens.defaults, schema: ourWorkKitchens.schema },
+  "our-work-other-rooms": { defaults: ourWorkRooms.defaults, schema: ourWorkRooms.schema },
   contact: { defaults: contact.defaults, schema: contact.schema },
   media: { defaults: media.defaults, schema: media.schema },
   privacy: { defaults: privacy.defaults, schema: privacy.schema },
