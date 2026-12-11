@@ -327,11 +327,11 @@ export const seoServices = [
     slug: "german-cabinets",
     title: "German Cabinets",
     heading: "German-made Poggenpohl cabinets and kitchen systems.",
-    copy: "As the exclusive Poggenpohl dealer for Atlanta and Georgia, Atelier Living Group gives homeowners, designers and builders access to German kitchen production, precision engineering, refined finishes and architectural planning standards.",
+    copy: "As the exclusive Poggenpohl dealer, Atelier Living Group gives homeowners, designers and builders access to German kitchen production, precision engineering, refined finishes and architectural planning standards.",
     image: "/expertise/german-cabinets.jpg",
     imageAlt: "Poggenpohl drawer fitted with timber inserts for cutlery and utensils",
     points: [
-      "Exclusive Poggenpohl representation for Atlanta and Georgia",
+      "Exclusive Poggenpohl representation",
       "+MODO, +SEGMENTO and +VENOVO design concepts",
       "German production tolerances and finish quality",
       "Specification support for architects and builders",
@@ -506,9 +506,9 @@ export const areaGroups = [
 
 export const faqs = [
   {
-    question: "Who is the Poggenpohl dealer for Atlanta and Georgia?",
+    question: "Who is the Poggenpohl dealer?",
     answer:
-      "Atelier Living Group is positioned as the exclusive Poggenpohl dealer for Atlanta and Georgia, offering private consultation, showroom access, specification support and German-made kitchen systems for premium residential projects.",
+      "Atelier Living Group is positioned as the exclusive Poggenpohl dealer, offering private consultation, showroom access, specification support and German-made kitchen systems for premium residential projects.",
   },
   {
     question: "Do you provide fully custom kitchen cabinetry?",
@@ -593,7 +593,7 @@ export function buildStructuredData(input: SchemaInput) {
       `${siteUrl}${images.segmento}`,
     ],
     description:
-      "Exclusive Poggenpohl dealer for Atlanta and Georgia. Bespoke German luxury kitchens, architectural cabinetry, and private showroom consultations in Buckhead.",
+      "Exclusive Poggenpohl dealer. Bespoke German luxury kitchens, architectural cabinetry, and private showroom consultations in Buckhead.",
     slogan: "Spaces That Inspire",
     logo: `${siteUrl}/brand/atelier-logo-on-light.png`,
     telephone: phoneHref.replace("tel:", ""),

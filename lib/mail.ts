@@ -137,7 +137,7 @@ function shell(site: Site, options: {
       ${options.body}
     </td></tr>
     <tr><td style="padding:24px 36px 8px;font-family:${SANS};font-size:12px;line-height:1.7;color:${MUTED}" align="left">
-      <strong style="color:${INK}">${escapeHtml(SITE_NAME)}</strong> &middot; Exclusive Poggenpohl dealer for Atlanta and Georgia<br>
+      <strong style="color:${INK}">${escapeHtml(SITE_NAME)}</strong> &middot; Exclusive Poggenpohl dealer<br>
       ${escapeHtml(address.building)}, ${escapeHtml(address.street)}, ${escapeHtml(address.city)}, ${escapeHtml(address.region)} ${escapeHtml(address.postalCode)}<br>
       ${link(base, base.replace(/^https?:\/\//, ""), MUTED)} &middot; ${link(`mailto:${env("GMAIL_USER")}`, env("GMAIL_USER"), MUTED)}
     </td></tr>

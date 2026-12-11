@@ -84,7 +84,7 @@ export const defaults: PoggenpohlContent = {
     heading: "The cabinetry is German. The planning is local.",
     text: "A Poggenpohl kitchen is only as good as the plan behind it. We translate the system into your residence: measuring the room, resolving elevations to production tolerances, specifying finishes and hardware, coordinating appliances, and overseeing installation.",
     points: [
-      { text: "Exclusive Poggenpohl representation for Atlanta and Georgia" },
+      { text: "Exclusive Poggenpohl representation" },
       { text: `${displayWordCap} displays and a full finish library in Buckhead` },
       { text: "Drawings and specifications your trades can build from" },
       { text: "Installation oversight and a final walkthrough" },

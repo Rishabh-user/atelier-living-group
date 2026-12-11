@@ -71,7 +71,7 @@ export default async function SiteFooter() {
                 height={48}
                 unoptimized
               />
-              <span>{footer.dealerLine}</span>
+              {footer.dealerLine ? <span>{footer.dealerLine}</span> : null}
             </div>
           </div>
 

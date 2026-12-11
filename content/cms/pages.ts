@@ -70,9 +70,9 @@ export const pages: PageEntry[] = [
     path: "/poggenpohl",
     content: true,
     seo: {
-      title: "Poggenpohl Dealer for Atlanta & Georgia",
+      title: "Poggenpohl Dealer",
       description:
-        "The exclusive Poggenpohl dealer for Atlanta and Georgia. Explore TAGLIO, ALVOLO, Solitaire, +MODO, +SEGMENTO and +VENOVO.",
+        "The exclusive Poggenpohl dealer. Explore TAGLIO, ALVOLO, Solitaire, +MODO, +SEGMENTO and +VENOVO.",
       image: images.poggenpohlB,
       imageAlt: "Poggenpohl German kitchen with architectural cabinetry",
     },

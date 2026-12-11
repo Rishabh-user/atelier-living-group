@@ -58,8 +58,8 @@ export const settingsDefaults: SiteSettings = {
   social: Object.fromEntries(socialLinks.map((s) => [s.id, s.url])) as SiteSettings["social"],
   footer: {
     tagline: "Spaces That Inspire",
-    dealerLine: "Exclusive Poggenpohl dealer",
-    copyright: "Atelier Living Group. Exclusive Poggenpohl dealer for Atlanta and Georgia.",
+    dealerLine: "",
+    copyright: "Atelier Living Group.",
   },
 };
 
@@ -188,7 +188,7 @@ export const headerFooterSchema: Schema = [
     label: "Footer text",
     fields: [
       { type: "text", name: "tagline", label: "Tagline under the logo" },
-      { type: "text", name: "dealerLine", label: "Dealer line beside the Poggenpohl logo" },
+      { type: "text", name: "dealerLine", label: "Line beside the Poggenpohl logo", help: "Optional. Leave empty to show only the logo." },
       { type: "text", name: "copyright", label: "Copyright line", help: "The year is added automatically." },
     ],
   },

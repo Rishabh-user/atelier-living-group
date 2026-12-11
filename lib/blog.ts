@@ -29,7 +29,7 @@ export const DEFAULT_CATEGORIES: CategoryInfo[] = [
     name: "Collections",
     intro: "Stories from the Poggenpohl collections: TAGLIO, ALVOLO, Solitaire, +MODO, +SEGMENTO and +VENOVO.",
     description:
-      "Articles on the Poggenpohl kitchen collections from Atelier Living Group, the exclusive Poggenpohl dealer for Atlanta and Georgia.",
+      "Articles on the Poggenpohl kitchen collections from Atelier Living Group, the exclusive Poggenpohl dealer.",
   },
   {
     name: "Planning",

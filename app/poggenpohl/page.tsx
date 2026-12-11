@@ -17,9 +17,9 @@ import { defaults, type PanelContent } from "@/content/cms/poggenpohl";
 
 export async function generateMetadata(): Promise<Metadata> {
   return withSeo("poggenpohl", pageMetadata({
-  title: "Poggenpohl Dealer for Atlanta & Georgia",
+  title: "Poggenpohl Dealer",
   description:
-    "The exclusive Poggenpohl dealer for Atlanta and Georgia. Explore TAGLIO, ALVOLO, Solitaire, +MODO, +SEGMENTO and +VENOVO.",
+    "The exclusive Poggenpohl dealer. Explore TAGLIO, ALVOLO, Solitaire, +MODO, +SEGMENTO and +VENOVO.",
   path: "/poggenpohl",
   // Banner plate 1 is portrait; social cards want landscape.
   image: images.poggenpohlB,
@@ -42,18 +42,18 @@ const buildPoggenpohlLd = (concepts: PanelContent[]) => [
     "@context": "https://schema.org",
     "@type": "WebPage",
     "@id": abs("/poggenpohl"),
-    name: "Poggenpohl Dealer for Atlanta & Georgia",
+    name: "Poggenpohl Dealer",
     url: abs("/poggenpohl"),
     about: {
       "@type": "Brand",
       name: "Poggenpohl",
       description:
-        "German kitchen manufacturer founded in Herford in 1892, represented in Atlanta and Georgia by Atelier Living Group.",
+        "German kitchen manufacturer founded in Herford in 1892, represented by Atelier Living Group.",
       url: "https://www.poggenpohl.com/",
     },
     mainEntity: {
       "@type": "Service",
-      name: "Poggenpohl kitchen dealership for Atlanta and Georgia",
+      name: "Poggenpohl kitchen dealership",
       serviceType: "German kitchen cabinetry",
       brand: { "@type": "Brand", name: "Poggenpohl" },
       provider: { "@id": abs("/#business") },

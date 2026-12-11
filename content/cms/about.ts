@@ -39,7 +39,7 @@ export const defaults: AboutContent = {
     eyebrow: "Our approach",
     heading: "Not a purchase. A remarkable living environment.",
     paragraphs: [
-      "Atelier Living Group is the exclusive Poggenpohl dealer for Atlanta and Georgia. We work between architecture, interiors and the rituals of home, so that a kitchen is planned as part of how you live, not as a run of cabinetry.",
+      "Atelier Living Group is the exclusive Poggenpohl dealer. We work between architecture, interiors and the rituals of home, so that a kitchen is planned as part of how you live, not as a run of cabinetry.",
       "The experience is intentionally private: fewer, better choices, exact planning, tactile materials and German production quality.",
     ].join("\n"),
   },
