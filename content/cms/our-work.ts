@@ -1,5 +1,5 @@
 import type { Schema } from "@/lib/cms/fields";
-import { showroomProject, showroomProjects, type ShowroomProject } from "@/content/showroom-projects";
+import { showroomProjects, type ShowroomProject } from "@/content/showroom-projects";
 
 /** One photo in a project gallery. Width and height are only known for the original photos. */
 export type WorkPhoto = { image: string; alt: string; width?: number; height?: number };
@@ -60,7 +60,7 @@ export const defaults: OurWorkContent = {
     primaryHref: "/showroom",
     callLabel: "Call",
   },
-  projects: [showroomProject, ...showroomProjects].map(toProject),
+  projects: showroomProjects.map(toProject),
 };
 
 export const schema: Schema = [
